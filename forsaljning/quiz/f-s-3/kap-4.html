@@ -1,0 +1,831 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quiz – Metoder för ökad försäljning</title>
+    <link rel="stylesheet" href="../../css/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link href="https://fonts.googleapis.com/css2?family=Cardo:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              beige: { 50:"#FAF8F5", 100:"#F5F2EB", 200:"#E7E2D5", 300:"#D5CDBA" },
+              sage:  { 100:"#E6EFEA", 200:"#C2D8CB", 500:"#4A7C59", 700:"#2D5A43", 800:"#1E3F2F", 900:"#142B20" },
+              slateText:"#1F2421", accentGold:"#D4A373",
+            },
+            fontFamily: { cardo:["Cardo","serif"], sans:["Inter","sans-serif"] },
+          },
+        },
+      };
+    </script>
+    <style>
+      .term-help { position:relative; display:inline; border-bottom:1px dotted #2d5a43; color:#1e3f2f; font-weight:700; cursor:help; }
+      .term-help::after { content:attr(data-tooltip); position:absolute; bottom:calc(100% + 10px); left:50%; transform:translateX(-50%) translateY(5px); width:max-content; max-width:260px; padding:10px 14px; background:#e6efea; color:#1e3f2f; border:1px solid #c2d8cb; border-radius:12px; font-family:"Cardo"; font-size:13px; font-weight:500; line-height:1.5; text-align:left; white-space:normal; opacity:0; visibility:hidden; pointer-events:none; z-index:1000; box-shadow:0 6px 18px rgba(30,63,47,0.15); transition:opacity 0.2s ease, transform 0.2s ease; }
+      .term-help:hover::after, .term-help:focus::after { opacity:1; visibility:visible; transform:translateX(-50%) translateY(0); }
+      .btn-bounce { transition:transform 0.1s ease, box-shadow 0.1s ease; }
+      .btn-bounce:active { transform:scale(0.97); }
+      .custom-shadow { box-shadow:0 4px 24px rgba(30,63,47,0.08); }
+    </style>
+  </head>
+  <body class="font-cardo min-h-screen flex flex-col justify-between selection:bg-sage-200 selection:text-sage-900">
+
+    <!-- HEADER -->
+    <header class="w-full bg-white/80 backdrop-blur border-b border-beige-200 sticky top-0 z-40 px-4 py-3 sm:px-8">
+      <div class="max-w-5xl mx-auto flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl bg-sage-700 text-white flex items-center justify-center font-bold text-xl shadow-md">🛍️</div>
+          <div>
+            <h1 class="font-cardo font-bold text-xl text-sage-900 leading-tight">Försäljning &amp; Kundservice</h1>
+            <p class="text-xs text-gray-500 font-medium">Interaktivt Klassrumsquiz &bull; Metoder för ökad försäljning</p>
+          </div>
+        </div>
+        <div class="flex items-center space-x-2">
+          <button onclick="toggleSound()" class="p-2 rounded-lg bg-beige-100 hover:bg-beige-200 text-sage-800 transition text-sm" title="Ljud av/på"><span id="soundIcon">🔊</span></button>
+          <button onclick="openShareModal()" class="px-3 py-2 rounded-lg bg-sage-100 hover:bg-sage-200 text-sage-800 font-semibold text-sm transition flex items-center space-x-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg>
+            <span class="hidden sm:inline">Dela</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN -->
+    <main class="flex-grow flex items-center justify-center p-4 sm:p-6 md:p-8">
+      <div class="w-full max-w-4xl">
+
+        <!-- STARTSKÄRM -->
+        <section id="startScreen" class="bg-white rounded-3xl p-6 sm:p-10 custom-shadow border border-beige-200 text-center relative overflow-hidden">
+          <div class="absolute -top-12 -right-12 w-40 h-40 bg-sage-100 rounded-full blur-2xl opacity-60"></div>
+          <div class="absolute -bottom-12 -left-12 w-40 h-40 bg-beige-200 rounded-full blur-2xl opacity-60"></div>
+          <div class="relative z-10">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sage-100 text-sage-800 font-semibold text-sm mb-6"><span>✨</span> Utformat för Gymnasiet &amp; SFI</div>
+            <h2 class="font-cardo text-3xl sm:text-5xl font-bold text-sage-900 mb-4 leading-tight">QUIZ – ÖKAD FÖRSÄLJNING</h2>
+            <p class="text-base sm:text-lg text-gray-600 max-w-2xl mx-auto mb-8 leading-relaxed">
+              Testa dina kunskaper om metoder för ökad försäljning. Du övar på merförsäljning, kompletteringsförsäljning, uppförsäljning, snittköp, kampanjer, exponering och hur man säljer professionellt utan att pressa kunden.
+            </p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto mb-10 text-left">
+              <div class="p-3 bg-beige-50 rounded-xl border border-beige-200"><div class="text-xl mb-1">❓</div><div id="startQuestionCount" class="font-semibold text-sm text-sage-900">40 Frågor</div><div class="text-xs text-gray-500">Blandade nivåer</div></div>
+              <div class="p-3 bg-beige-50 rounded-xl border border-beige-200"><div class="text-xl mb-1">🧘</div><div class="font-semibold text-sm text-sage-900">Ingen tidspress</div><div class="text-xs text-gray-500">Svara i lugn och ro</div></div>
+              <div class="p-3 bg-beige-50 rounded-xl border border-beige-200"><div class="text-xl mb-1">⭐</div><div class="font-semibold text-sm text-sage-900">Poäng</div><div class="text-xs text-gray-500">Rätt svar ger poäng</div></div>
+              <div class="p-3 bg-beige-50 rounded-xl border border-beige-200"><div class="text-xl mb-1">🧮</div><div class="font-semibold text-sm text-sage-900">Matematik</div><div class="text-xs text-gray-500">Räkna snittköp</div></div>
+            </div>
+
+            <!-- FILTER -->
+            <div class="max-w-2xl mx-auto mb-8 p-5 sm:p-6 rounded-2xl bg-beige-50 border border-beige-200 text-left">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                <h3 class="font-cardo font-bold text-xl text-sage-900">Välj frågetyper</h3>
+                <div class="flex items-center gap-1 text-xs font-semibold">
+                  <button type="button" onclick="selectAllTypes()" class="px-2.5 py-1 rounded-lg text-sage-700 hover:bg-sage-100 transition">Välj alla</button>
+                  <span class="text-beige-300">|</span>
+                  <button type="button" onclick="clearTypes()" class="px-2.5 py-1 rounded-lg text-sage-700 hover:bg-sage-100 transition">Rensa</button>
+                </div>
+              </div>
+              <p class="text-xs text-gray-500 mb-4">Klicka på en typ för att välja eller ta bort den.</p>
+              <div id="typeFilter" class="flex flex-wrap justify-center gap-3"></div>
+              <div class="mt-4 pt-4 border-t border-beige-200 flex items-center justify-center gap-2 text-sm font-semibold text-sage-800">
+                <span>📋</span><span id="filterSummary">40 frågor valda</span>
+              </div>
+            </div>
+
+            <button id="startBtn" onclick="startGame()"
+              class="btn-bounce inline-flex items-center justify-center space-x-3 px-10 py-5 bg-sage-700 hover:bg-sage-800 text-white font-bold text-xl rounded-2xl shadow-lg hover:shadow-xl transition w-full sm:w-auto">
+              <span>STARTA SPELET</span>
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+            </button>
+          </div>
+        </section>
+
+        <!-- SPELSKÄRM -->
+        <section id="gameScreen" class="hidden flex-col gap-6">
+          <div class="bg-white rounded-2xl p-4 sm:p-5 custom-shadow border border-beige-200 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="w-full sm:w-auto flex-grow max-w-md">
+              <div class="flex justify-between items-center mb-1.5 text-xs sm:text-sm font-semibold text-sage-900">
+                <span id="questionNumberText">Fråga 1 av 40</span>
+                <span id="progressTextVisual" class="font-mono text-sage-700 font-bold">█░░░░░░░░░ 1/40</span>
+              </div>
+              <div class="w-full bg-beige-100 rounded-full h-3 overflow-hidden border border-beige-200">
+                <div id="progressBarFill" class="bg-sage-700 h-full transition-all duration-300 rounded-full" style="width:2.5%"></div>
+              </div>
+            </div>
+            <div class="flex items-center space-x-2 px-4 py-2 rounded-xl bg-sage-700 text-white shadow-sm">
+              <span class="text-lg">🏆</span>
+              <div><div class="text-[10px] text-sage-200 font-bold uppercase tracking-wider">Poäng</div><div id="scoreText" class="font-mono font-bold text-base text-white">0</div></div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 sm:p-8 custom-shadow border border-beige-200 flex flex-col justify-between min-h-[420px]">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span id="categoryTag" class="px-3 py-1 rounded-lg bg-sage-100 text-sage-800 text-xs font-semibold tracking-wide uppercase">Begrepp</span>
+                <span class="hidden sm:inline-block text-xs text-gray-400 font-medium">💡 Välj ett svar nedan</span>
+              </div>
+              <h3 id="questionText" class="font-cardo text-2xl sm:text-3xl font-bold text-sage-900 leading-snug mb-6">Laddar fråga...</h3>
+            </div>
+            <div id="optionsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 my-2"></div>
+            <div id="feedbackContainer" class="hidden mt-6 p-5 rounded-2xl border transition-all duration-300">
+              <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div class="flex items-start space-x-3">
+                  <div id="feedbackIcon" class="text-2xl mt-0.5"></div>
+                  <div>
+                    <h4 id="feedbackTitle" class="font-bold text-lg leading-tight mb-1"></h4>
+                    <p id="feedbackExplanation" class="text-sm text-gray-700 leading-relaxed"></p>
+                  </div>
+                </div>
+                <button id="nextBtn" onclick="nextQuestion()"
+                  class="btn-bounce whitespace-nowrap px-6 py-3.5 bg-sage-700 hover:bg-sage-800 text-white font-bold text-base rounded-xl shadow-md transition flex items-center space-x-2 self-end sm:self-center">
+                  <span id="nextBtnText">Nästa fråga</span>
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- RESULTATSKÄRM -->
+        <section id="resultScreen" class="hidden bg-white rounded-3xl p-6 sm:p-10 custom-shadow border border-beige-200 text-center">
+          <div class="text-5xl mb-4">🎓</div>
+          <h2 class="font-cardo text-3xl sm:text-4xl font-bold text-sage-900 mb-2">Quiz klart!</h2>
+          <p class="text-gray-500 mb-8 text-base">Metoder för ökad försäljning – Försäljning och Kundservice</p>
+          <div class="grid grid-cols-3 gap-4 max-w-sm mx-auto mb-8">
+            <div class="p-4 rounded-2xl bg-sage-50 border border-sage-200"><div class="text-2xl font-black text-sage-700 font-mono" id="finalScore">0</div><div class="text-xs text-sage-800 font-medium uppercase mt-1">Poäng</div></div>
+            <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200"><div class="text-2xl font-black text-emerald-700 font-mono" id="finalCorrect">0</div><div class="text-xs text-emerald-800 font-medium uppercase mt-1">Antal rätt</div></div>
+            <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200"><div class="text-2xl font-black text-rose-700 font-mono" id="finalWrong">0</div><div class="text-xs text-rose-800 font-medium uppercase mt-1">Antal fel</div></div>
+          </div>
+          <p id="resultSummaryText" class="text-sage-900 font-semibold text-lg mb-4"></p>
+          <div id="encouragementBox" class="p-5 rounded-2xl bg-sage-50 border border-sage-200 mb-8 text-left">
+            <h4 class="font-bold text-sage-900 text-lg mb-1 flex items-center gap-2"><span>🌟</span> Lärarfeedback:</h4>
+            <p id="encouragementText" class="text-sm text-sage-800 leading-relaxed"></p>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <button onclick="startGame()" class="btn-bounce px-8 py-4 bg-sage-700 hover:bg-sage-800 text-white font-bold text-lg rounded-2xl shadow-lg transition flex items-center justify-center space-x-2">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+              <span>Spela igen</span>
+            </button>
+            <button onclick="backToStart()" class="btn-bounce px-6 py-4 bg-beige-100 hover:bg-beige-200 text-sage-900 font-bold text-lg rounded-2xl border border-beige-300 transition">Ändra frågetyper</button>
+            <button onclick="openShareModal()" class="btn-bounce px-6 py-4 bg-beige-100 hover:bg-beige-200 text-sage-900 font-bold text-lg rounded-2xl border border-beige-300 transition">Dela länken</button>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <footer class="w-full text-center py-4 text-xs text-gray-500 border-t border-beige-200 bg-white/50">
+      Försäljning och Kundservice &bull; Quiz – Metoder för ökad försäljning
+    </footer>
+
+    <!-- SHARE MODAL -->
+    <div id="shareModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full custom-shadow relative text-center">
+        <button onclick="closeShareModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-2xl font-bold">&times;</button>
+        <div class="flex justify-center items-center p-4 bg-beige-50 rounded-2xl border border-beige-200 mb-4 shadow-inner"><div id="qrcode"></div></div>
+        <div class="flex items-center gap-2 mb-4">
+          <input id="shareUrlInput" type="text" readonly class="w-full px-3 py-2.5 rounded-xl border border-beige-300 bg-beige-50 text-xs font-mono text-gray-700 select-all" value="" />
+          <button onclick="copyShareUrl()" class="whitespace-nowrap px-4 py-2.5 bg-sage-700 hover:bg-sage-800 text-white font-bold text-xs rounded-xl transition">Kopiera</button>
+        </div>
+        <div id="copySuccessMsg" class="hidden text-xs text-emerald-600 font-bold text-center mb-4">✓ Länken kopierad!</div>
+        <button onclick="closeShareModal()" class="w-full py-3 bg-beige-100 hover:bg-beige-200 text-sage-900 font-semibold text-sm rounded-xl">Stäng</button>
+      </div>
+    </div>
+
+    <script>
+      const termDefinitions = {
+        "Ökad försäljning":        "När ett företag säljer mer och får högre försäljning.",
+        "Merförsäljning":          "När säljaren erbjuder kunden något extra utöver det kunden tänkte köpa.",
+        "Kompletteringsförsäljning":"När säljaren erbjuder en produkt som passar ihop med kundens köp.",
+        "Uppförsäljning":          "När säljaren visar en dyrare eller mer avancerad version av produkten.",
+        "Snittköp":                "Det genomsnittliga beloppet som kunder handlar för vid varje köp.",
+        "Köpbeteende":             "Hur kunder tänker och agerar när de handlar.",
+        "Kundbehov":               "Vad kunden behöver eller vill ha.",
+        "Kampanj":                 "Ett erbjudande som gäller under en viss tid.",
+        "Paketpris":               "När flera produkter säljs tillsammans till ett gemensamt pris.",
+        "Kundlojalitet":           "När kunden fortsätter att handla hos samma företag.",
+        "Exponering":              "Hur produkter visas upp i en butik för att fånga kundernas uppmärksamhet.",
+      };
+
+      const allQuestions = [
+
+        // ── BEGREPP ──────────────────────────────────────────────────
+        {
+          type:"Begrepp",
+          question:"Vad betyder merförsäljning?",
+          options:[
+            {text:"När säljaren erbjuder kunden något extra utöver det kunden tänkte köpa", isCorrect:true},
+            {text:"När butiken säljer produkter billigare än vanligt", isCorrect:false},
+            {text:"När kunden returnerar en produkt och köper en annan", isCorrect:false},
+            {text:"När butiken tar bort produkter ur sortimentet", isCorrect:false},
+          ],
+          explanation:"Merförsäljning innebär att säljaren erbjuder ytterligare produkter utöver det kunden ursprungligen tänkte köpa – t.ex. ett mobilskal till en ny mobiltelefon."
+        },
+        {
+          type:"Begrepp",
+          question:"Vad betyder kompletteringsförsäljning?",
+          options:[
+            {text:"Att sälja produkter som är billigare än kundens ursprungliga val", isCorrect:false},
+            {text:"Att erbjuda en produkt som passar ihop med kundens köp", isCorrect:true},
+            {text:"Att visa kunden en dyrare version av produkten", isCorrect:false},
+            {text:"Att ge kunden en gratis produkt", isCorrect:false},
+          ],
+          explanation:"Kompletteringsförsäljning = erbjuda en produkt som naturligt hör ihop med det kunden redan valt, t.ex. kaffefilter till en kaffemaskin."
+        },
+        {
+          type:"Begrepp",
+          question:"Vad betyder uppförsäljning?",
+          options:[
+            {text:"Att säljaren visar en billigare produkt för att kunden ska kunna spara pengar", isCorrect:false},
+            {text:"Att säljaren visar en dyrare eller mer avancerad version av produkten kunden tänkte köpa", isCorrect:true},
+            {text:"Att butiken lägger upp produkter på hyllor", isCorrect:false},
+            {text:"Att kunden får ett erbjudande på nästa köp", isCorrect:false},
+          ],
+          explanation:"Uppförsäljning innebär att säljaren presenterar ett bättre och ofta dyrare alternativ – med fler funktioner eller bättre kvalitet."
+        },
+        {
+          type:"Begrepp",
+          question:"Vad är snittköp?",
+          options:[
+            {text:"Antalet kunder som handlar under en dag", isCorrect:false},
+            {text:"Det genomsnittliga beloppet som kunder handlar för vid varje köp", isCorrect:true},
+            {text:"Den totala försäljningen under en månad", isCorrect:false},
+            {text:"Hur många produkter en kund köper per besök", isCorrect:false},
+          ],
+          explanation:"Snittköp = total försäljning ÷ antal köp. Det visar hur mycket kunder i genomsnitt spenderar per köptillfälle."
+        },
+        {
+          type:"Begrepp",
+          question:"Vad betyder exponering i butikssammanhang?",
+          options:[
+            {text:"Hur säljaren presenterar sig för kunden", isCorrect:false},
+            {text:"Hur produkter visas upp i butiken för att fånga kundernas uppmärksamhet", isCorrect:true},
+            {text:"Hur länge en kampanj pågår", isCorrect:false},
+            {text:"Hur kunden betalat för sin produkt", isCorrect:false},
+          ],
+          explanation:"Exponering handlar om hur och var produkter visas i butiken – nära kassan, vid entrén eller på kampanjbord – för att väcka intresse."
+        },
+        {
+          type:"Begrepp",
+          question:"Vad är en kampanj?",
+          options:[
+            {text:"En permanent prissänkning på alla produkter", isCorrect:false},
+            {text:"Ett erbjudande som gäller under en viss tid", isCorrect:true},
+            {text:"En metod för att returnera produkter", isCorrect:false},
+            {text:"En typ av kundklubb", isCorrect:false},
+          ],
+          explanation:"En kampanj är ett tidsbegränsat erbjudande – t.ex. 'köp tre och få 20 % rabatt' – som syftar till att öka försäljningen under en period."
+        },
+        {
+          type:"Begrepp",
+          question:"Vad betyder paketpris?",
+          options:[
+            {text:"När kunden betalar i förskott", isCorrect:false},
+            {text:"När flera produkter säljs tillsammans till ett gemensamt pris", isCorrect:true},
+            {text:"När säljaren ger kunden gratis frakt", isCorrect:false},
+            {text:"När kunden köper en produkt och får rabatt på nästa", isCorrect:false},
+          ],
+          explanation:"Paketpris innebär att flera produkter säljs ihop till ett gemensamt pris – t.ex. mobiltelefon + mobilskal + skärmskydd i ett paket."
+        },
+        {
+          type:"Begrepp",
+          question:"Vad betyder kundlojalitet?",
+          options:[
+            {text:"Att kunden alltid klagar på produkterna", isCorrect:false},
+            {text:"Att kunden fortsätter att handla hos samma företag", isCorrect:true},
+            {text:"Att kunden handlar hos flera olika butiker", isCorrect:false},
+            {text:"Att kunden är med i en rabattklubb", isCorrect:false},
+          ],
+          explanation:"Kundlojalitet innebär att kunden återkommer till samma butik – det byggs upp genom bra service, förtroende och positiva upplevelser."
+        },
+
+        // ── KUNSKAP ──────────────────────────────────────────────────
+        {
+          type:"Kunskap",
+          question:"Vilken formel används för att räkna ut snittköp?",
+          options:[
+            {text:"Antal köp × antal produkter", isCorrect:false},
+            {text:"Total försäljning ÷ antal köp", isCorrect:true},
+            {text:"Total försäljning − antal kunder", isCorrect:false},
+            {text:"Antal produkter ÷ total försäljning", isCorrect:false},
+          ],
+          explanation:"Snittköp = Total försäljning ÷ Antal köp. Formeln visar hur mycket varje köp är värt i genomsnitt."
+        },
+        {
+          type:"Kunskap",
+          question:"En butik säljer för 20 000 kr under en dag med 100 köp. Vad är snittköpet?",
+          options:[
+            {text:"100 kr", isCorrect:false},
+            {text:"2 000 kr", isCorrect:false},
+            {text:"200 kr", isCorrect:true},
+            {text:"500 kr", isCorrect:false},
+          ],
+          explanation:"20 000 ÷ 100 = 200 kr. Butikens snittköp är 200 kronor – varje köp är i genomsnitt värt 200 kr."
+        },
+        {
+          type:"Kunskap",
+          question:"En butik säljer för 15 000 kr med 75 köp. Vad är snittköpet?",
+          options:[
+            {text:"150 kr", isCorrect:false},
+            {text:"300 kr", isCorrect:false},
+            {text:"200 kr", isCorrect:true},
+            {text:"250 kr", isCorrect:false},
+          ],
+          explanation:"15 000 ÷ 75 = 200 kr. Snittköpet är 200 kronor."
+        },
+        {
+          type:"Kunskap",
+          question:"Måndag: 10 000 kr på 50 köp. Tisdag: 12 000 kr på 50 köp. Vilken dag var snittköpet högst?",
+          options:[
+            {text:"Måndag – 200 kr per köp", isCorrect:false},
+            {text:"Tisdag – 240 kr per köp", isCorrect:true},
+            {text:"Samma båda dagar", isCorrect:false},
+            {text:"Det går inte att räkna ut", isCorrect:false},
+          ],
+          explanation:"Måndag: 10 000 ÷ 50 = 200 kr. Tisdag: 12 000 ÷ 50 = 240 kr. Tisdagen hade högst snittköp trots lika många köp."
+        },
+        {
+          type:"Kunskap",
+          question:"Varför är det viktigt att säljaren INTE pressar kunden att köpa mer?",
+          options:[
+            {text:"Kunden köper mer om hen pressas", isCorrect:false},
+            {text:"En pressad kund kan känna sig otrygg och välja en annan butik i framtiden", isCorrect:true},
+            {text:"Det är bara viktigt om kunden är ny", isCorrect:false},
+            {text:"Det spelar ingen roll för försäljningen", isCorrect:false},
+          ],
+          explanation:"Att pressa kunden skapar missnöje och förstör förtroendet. Målet är att kunden ska känna sig nöjd och vilja återkomma."
+        },
+        {
+          type:"Kunskap",
+          question:"Hur kan produktplacering bidra till ökad försäljning?",
+          options:[
+            {text:"Kunden hittar inte produkterna och frågar om hjälp", isCorrect:false},
+            {text:"Produkter placerade strategiskt synliggör fler varor och kan leda till spontanköp", isCorrect:true},
+            {text:"Placering påverkar inte kundens val alls", isCorrect:false},
+            {text:"Produkter ska alltid stå längst in i butiken", isCorrect:false},
+          ],
+          explanation:"T.ex. strumpor nära skor – kunden som köper skor upptäcker strumporna och kan välja att köpa dem. Smart placering ökar spontanköpen."
+        },
+        {
+          type:"Kunskap",
+          question:"Varför kan god kundservice bidra till ökad försäljning?",
+          options:[
+            {text:"Kunder gillar inte hjälp av säljare", isCorrect:false},
+            {text:"En nöjd kund återkommer och kan rekommendera butiken till andra", isCorrect:true},
+            {text:"Kundservice minskar försäljningen på kort sikt", isCorrect:false},
+            {text:"Kundservice är bara viktigt vid reklamationer", isCorrect:false},
+          ],
+          explanation:"Bra kundservice skapar förtroende och kundlojalitet – nöjda kunder återkommer och tipsar även vänner och familj om butiken."
+        },
+
+        // ── SITUATION ────────────────────────────────────────────────
+        {
+          type:"Situation",
+          question:"En kund köper en dator. Säljaren frågar: 'Behöver du också en datorväska eller en trådlös mus?' Vad är detta?",
+          options:[
+            {text:"Uppförsäljning", isCorrect:false},
+            {text:"Kompletteringsförsäljning", isCorrect:true},
+            {text:"Kampanj", isCorrect:false},
+            {text:"Paketförsäljning", isCorrect:false},
+          ],
+          explanation:"Datorväska och mus kompletterar datorn – det är kompletteringsförsäljning, produkter som naturligt hör ihop med kundens köp."
+        },
+        {
+          type:"Situation",
+          question:"En kund vill köpa en dator för 5 000 kr. Säljaren visar också en modell för 6 500 kr med mer lagring och snabbare processor. Vad är detta?",
+          options:[
+            {text:"Kompletteringsförsäljning", isCorrect:false},
+            {text:"Kampanj", isCorrect:false},
+            {text:"Uppförsäljning", isCorrect:true},
+            {text:"Merförsäljning", isCorrect:false},
+          ],
+          explanation:"Säljaren visar ett dyrare och mer avancerat alternativ – det är uppförsäljning. Säljaren förklarar vad kunden får för det högre priset."
+        },
+        {
+          type:"Situation",
+          question:"En kund köper träningsskor. Säljaren frågar om kunden också behöver träningsstrumpor. Kunden tackar nej. Vad gör en professionell säljare?",
+          options:[
+            {text:"Frågar igen tills kunden ändrar sig", isCorrect:false},
+            {text:"Accepterar kundens svar och fortsätter hjälpa på ett vänligt sätt", isCorrect:true},
+            {text:"Erbjuder rabatt för att övertala kunden", isCorrect:false},
+            {text:"Visar besvikelse och avslutar samtalet", isCorrect:false},
+          ],
+          explanation:"En professionell säljare respekterar kundens beslut. Att pressa skapar en negativ upplevelse och skadar förtroendet för butiken."
+        },
+        {
+          type:"Situation",
+          question:"En butik placerar godis och tidningar vid kassan. Vilken metod använder butiken?",
+          options:[
+            {text:"Uppförsäljning", isCorrect:false},
+            {text:"Kampanj", isCorrect:false},
+            {text:"Exponering av produkter", isCorrect:true},
+            {text:"Kompletteringsförsäljning", isCorrect:false},
+          ],
+          explanation:"Produkter vid kassan är ett klassiskt exempel på exponering – kunden ser och kan köpa varor impulsivt medan hen väntar."
+        },
+        {
+          type:"Situation",
+          question:"En sportbutik säljer ett paket med löparskor, träningsstrumpor och en vattenflaska till ett samlat pris. Vad heter denna metod?",
+          options:[
+            {text:"Uppförsäljning", isCorrect:false},
+            {text:"Paketförsäljning", isCorrect:true},
+            {text:"Kampanj", isCorrect:false},
+            {text:"Kompletteringsförsäljning", isCorrect:false},
+          ],
+          explanation:"Paketförsäljning = flera produkter säljs tillsammans till ett gemensamt pris. Kunden får ett helpaket och butiken ökar värdet per köp."
+        },
+        {
+          type:"Situation",
+          question:"En klädbutik erbjuder 'Köp 2 tröjor, betala för 1' under en vecka. Vad heter detta?",
+          options:[
+            {text:"Uppförsäljning", isCorrect:false},
+            {text:"Kompletteringsförsäljning", isCorrect:false},
+            {text:"Kampanj", isCorrect:true},
+            {text:"Snittköp", isCorrect:false},
+          ],
+          explanation:"En kampanj är ett tidsbegränsat erbjudande – 'köp 2, betala för 1' under en vecka är ett typiskt kampanjerbjudande."
+        },
+        {
+          type:"Situation",
+          question:"En kund köper en kaffemaskin. Säljaren föreslår kaffe och kaffefilter. Kunden säger att den redan har filter. Säljaren frågar om kunden ändå vill titta på kaffe. Vad visar säljaren?",
+          options:[
+            {text:"Att säljaren inte lyssnar på kunden", isCorrect:false},
+            {text:"Att säljaren lyssnar, respekterar svaret och gör ett anpassat förslag", isCorrect:true},
+            {text:"Att säljaren bara vill sälja mer", isCorrect:false},
+            {text:"Att säljaren inte kan sin produkt", isCorrect:false},
+          ],
+          explanation:"Säljaren lyssnar på att kunden redan har filter, respekterar det och anpassar förslaget – det är professionell merförsäljning utan press."
+        },
+        {
+          type:"Situation",
+          question:"En kund kommer till kassan med ett par skor. Butiken har placerat skoinlägg precis bredvid kassan. Kunden lägger också ner ett par inlägg. Vad har fungerat?",
+          options:[
+            {text:"Uppförsäljning – säljaren visade ett dyrare skoalternativ", isCorrect:false},
+            {text:"Produktplacering – placering av kompletterande produkt ledde till ett extra köp", isCorrect:true},
+            {text:"Kampanj – skoinläggen var på rea", isCorrect:false},
+            {text:"Kundlojalitet – kunden är stamkund", isCorrect:false},
+          ],
+          explanation:"Produktplaceringen ledde till ett spontanköp – kunden såg skoinläggen bredvid kassan och köpte dem som ett komplement till skorna."
+        },
+
+        // ── JÄMFÖRELSE ───────────────────────────────────────────────
+        {
+          type:"Jämförelse",
+          question:"Vad är skillnaden mellan merförsäljning och kompletteringsförsäljning?",
+          options:[
+            {text:"De är samma sak", isCorrect:false},
+            {text:"Merförsäljning = något extra; kompletteringsförsäljning = något som passar ihop med köpet", isCorrect:true},
+            {text:"Merförsäljning är dyrare; kompletteringsförsäljning är billigare", isCorrect:false},
+            {text:"Kompletteringsförsäljning gäller bara elektronik", isCorrect:false},
+          ],
+          explanation:"Merförsäljning är att erbjuda något extra (t.ex. ett extra laddarkabel). Kompletteringsförsäljning är att erbjuda något som hör ihop (t.ex. skärmskydd till mobilen)."
+        },
+        {
+          type:"Jämförelse",
+          question:"Vad skiljer uppförsäljning från kompletteringsförsäljning?",
+          options:[
+            {text:"Uppförsäljning visar ett dyrare alternativ av SAMMA produkt; kompletteringsförsäljning erbjuder en ANNAN produkt som passar ihop", isCorrect:true},
+            {text:"De är samma metod med olika namn", isCorrect:false},
+            {text:"Kompletteringsförsäljning är alltid dyrare", isCorrect:false},
+            {text:"Uppförsäljning gäller bara kläder", isCorrect:false},
+          ],
+          explanation:"Uppförsäljning = bättre version av samma produkt (5 000 kr → 6 500 kr dator). Kompletteringsförsäljning = annan produkt som passar ihop (dator + datorväska)."
+        },
+        {
+          type:"Jämförelse",
+          question:"Vad är skillnaden mellan kampanj och paketpris?",
+          options:[
+            {text:"Kampanj gäller alltid för ett paket; paketpris gäller alltid tidsbegränsat", isCorrect:false},
+            {text:"Kampanj = tidsbegränsat erbjudande; paketpris = flera produkter säljs ihop till ett pris", isCorrect:true},
+            {text:"De är samma sak", isCorrect:false},
+            {text:"Paketpris gäller bara i dagligvaruhandeln", isCorrect:false},
+          ],
+          explanation:"En kampanj är tidsbegränsad (gäller en vecka). Paketpris handlar om att kombinera flera produkter till ett samlat pris – utan att vara tidsbegränsat."
+        },
+        {
+          type:"Jämförelse",
+          question:"Vad är skillnaden mellan exponering och produktplacering?",
+          options:[
+            {text:"Exponering handlar om HUR produkter visas; produktplacering om VAR de placeras i butiken", isCorrect:true},
+            {text:"De är samma sak", isCorrect:false},
+            {text:"Produktplacering gäller bara kylvaror", isCorrect:false},
+            {text:"Exponering är bara reklam utanför butiken", isCorrect:false},
+          ],
+          explanation:"Exponering = hur produkten visas upp (belysning, skyltning, kampanjbord). Produktplacering = var i butiken produkten finns (nära kassan, vid entrén, bredvid relaterade varor)."
+        },
+        {
+          type:"Jämförelse",
+          question:"Dag A: 8 000 kr på 40 köp. Dag B: 9 000 kr på 60 köp. Vilken dag hade högst snittköp?",
+          options:[
+            {text:"Dag B – 150 kr per köp", isCorrect:false},
+            {text:"Dag A – 200 kr per köp", isCorrect:true},
+            {text:"Samma snittköp båda dagar", isCorrect:false},
+            {text:"Dag B hade fler köp så snittköpet var högst", isCorrect:false},
+          ],
+          explanation:"Dag A: 8 000 ÷ 40 = 200 kr. Dag B: 9 000 ÷ 60 = 150 kr. Dag A hade fler kronor per köp trots lägre total försäljning."
+        },
+
+        // ── GÅTA ─────────────────────────────────────────────────────
+        {
+          type:"Gåta",
+          question:"Jag mäter hur mycket kunder i genomsnitt handlar för varje gång de besöker butiken. Räkna ut mig: total försäljning delat på antal köp. Vad heter jag?",
+          options:[
+            {text:"Kampanj", isCorrect:false},
+            {text:"Snittköp", isCorrect:true},
+            {text:"Kundlojalitet", isCorrect:false},
+            {text:"Uppförsäljning", isCorrect:false},
+          ],
+          explanation:"Snittköp = total försäljning ÷ antal köp. Det visar genomsnittsvärdet per köp och används för att följa upp försäljningsutvecklingen."
+        },
+        {
+          type:"Gåta",
+          question:"Jag är när säljaren visar en dyrare och bättre version av den produkt kunden redan tänkt köpa. Vad heter jag?",
+          options:[
+            {text:"Kompletteringsförsäljning", isCorrect:false},
+            {text:"Kampanj", isCorrect:false},
+            {text:"Uppförsäljning", isCorrect:true},
+            {text:"Merförsäljning", isCorrect:false},
+          ],
+          explanation:"Uppförsäljning = säljaren presenterar ett uppgraderat alternativ – bättre kvalitet, fler funktioner och ofta ett högre pris."
+        },
+        {
+          type:"Gåta",
+          question:"Jag är produkten som hör ihop med det kunden köper – kaffefilter till kaffemaskinen, mobilskal till mobilen. Vilken metod representerar jag?",
+          options:[
+            {text:"Uppförsäljning", isCorrect:false},
+            {text:"Kompletteringsförsäljning", isCorrect:true},
+            {text:"Paketförsäljning", isCorrect:false},
+            {text:"Exponering", isCorrect:false},
+          ],
+          explanation:"Kompletteringsförsäljning = erbjuda en produkt som naturligt kompletterar kundens val, för att ge en bättre helhetsupplevelse."
+        },
+        {
+          type:"Gåta",
+          question:"Jag gäller bara under en begränsad tid – en vecka, en helg eller en månads erbjudande. Vad heter jag?",
+          options:[
+            {text:"Paketpris", isCorrect:false},
+            {text:"Snittköp", isCorrect:false},
+            {text:"Kampanj", isCorrect:true},
+            {text:"Kundlojalitet", isCorrect:false},
+          ],
+          explanation:"En kampanj är tidsbegränsad – den skapar engagemang och lockar kunder att handla under den period erbjudandet gäller."
+        },
+        {
+          type:"Gåta",
+          question:"Jag handlar om hur säljaren berättar om ett extra köp utöver det kunden planerat – ett tillägg, inte ett byte. Vad heter jag?",
+          options:[
+            {text:"Uppförsäljning", isCorrect:false},
+            {text:"Exponering", isCorrect:false},
+            {text:"Merförsäljning", isCorrect:true},
+            {text:"Snittköp", isCorrect:false},
+          ],
+          explanation:"Merförsäljning = ett extra köp utöver det planerade, t.ex. 'Vill du ha ett skärmskydd till mobilen?'"
+        },
+        {
+          type:"Gåta",
+          question:"Jag är anledningen till att godis alltid finns vid kassan och nyheter vid entrén. Vad heter jag?",
+          options:[
+            {text:"Kampanj", isCorrect:false},
+            {text:"Produktplacering och exponering", isCorrect:true},
+            {text:"Kompletteringsförsäljning", isCorrect:false},
+            {text:"Kundlojalitet", isCorrect:false},
+          ],
+          explanation:"Produktplacering och exponering styr var och hur produkter syns i butiken – placering vid kassan leder till spontanköp av varor kunden annars inte tänkt på."
+        },
+        {
+          type:"Gåta",
+          question:"Jag är resultatet av att kunden är nöjd, litar på butiken och väljer att komma tillbaka gång på gång. Vad heter jag?",
+          options:[
+            {text:"Snittköp", isCorrect:false},
+            {text:"Kampanj", isCorrect:false},
+            {text:"Kundlojalitet", isCorrect:true},
+            {text:"Uppförsäljning", isCorrect:false},
+          ],
+          explanation:"Kundlojalitet skapas av bra service, förtroende och positiva upplevelser – lojala kunder är det mest värdefulla ett företag kan ha."
+        },
+      ];
+
+      // ── HJÄLPFUNKTIONER ──────────────────────────────────────────
+      function escapeHtml(v) {
+        return String(v).replace(/[&<>"']/g, c =>
+          ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+      }
+      function renderTerms(value) {
+        const terms = Object.keys(termDefinitions).sort((a,b) => b.length - a.length);
+        const pattern = new RegExp("(" + terms.map(t => t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|") + ")","gi");
+        let result = "", lastIndex = 0;
+        for (const match of value.matchAll(pattern)) {
+          const key = terms.find(k => k.toLowerCase() === match[0].toLowerCase());
+          result += escapeHtml(value.slice(lastIndex, match.index));
+          result += `<abbr class="term-help" tabindex="0" data-tooltip="${escapeHtml(termDefinitions[key])}">${escapeHtml(match[0])}</abbr>`;
+          lastIndex = match.index + match[0].length;
+        }
+        return result + escapeHtml(value.slice(lastIndex));
+      }
+
+      let questions = [...allQuestions];
+      const TYPE_ORDER = ["Gåta","Begrepp","Situation","Jämförelse","Kunskap"];
+      const TYPE_INFO  = {
+        "Gåta":       {icon:"🧩", hint:"Gissa ordet"},
+        "Begrepp":    {icon:"📖", hint:"Vad betyder ordet?"},
+        "Situation":  {icon:"🛒", hint:"Vad gör du?"},
+        "Jämförelse": {icon:"⚖️", hint:"Vad är skillnaden?"},
+        "Kunskap":    {icon:"🧮", hint:"Fakta och matematik"},
+      };
+      let selectedTypes = new Set(allQuestions.map(q => q.type));
+      const POINTS = 100;
+      let idx = 0, score = 0, correct = 0, wrong = 0, soundOn = true, answered = false;
+
+      const AC = window.AudioContext || window.webkitAudioContext;
+      let ctx = null;
+      function initAudio() { try { if (!ctx && AC) ctx = new AC(); } catch(e) { ctx=null; } }
+      function playSound(type) {
+        if (!soundOn) return;
+        try {
+          initAudio(); if (!ctx) return;
+          const osc = ctx.createOscillator(), g = ctx.createGain();
+          osc.connect(g); g.connect(ctx.destination);
+          if (type==="correct") {
+            osc.type="sine"; osc.frequency.setValueAtTime(523.25,ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(659.25,ctx.currentTime+0.15);
+            g.gain.setValueAtTime(0.2,ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+0.3);
+            osc.start(); osc.stop(ctx.currentTime+0.3);
+          } else {
+            osc.type="triangle"; osc.frequency.setValueAtTime(220,ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(164.81,ctx.currentTime+0.2);
+            g.gain.setValueAtTime(0.25,ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+0.3);
+            osc.start(); osc.stop(ctx.currentTime+0.3);
+          }
+        } catch(e) {}
+      }
+      function toggleSound() { soundOn=!soundOn; document.getElementById("soundIcon").innerText=soundOn?"🔊":"🔇"; }
+
+      function shuffle(arr) { for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } }
+
+      function startGame() {
+        initAudio();
+        questions = allQuestions.filter(q => selectedTypes.has(q.type));
+        if (!questions.length) return;
+        shuffle(questions);
+        idx=0; score=0; correct=0; wrong=0;
+        document.getElementById("startScreen").classList.add("hidden");
+        document.getElementById("gameScreen").classList.remove("hidden");
+        document.getElementById("gameScreen").classList.add("flex");
+        document.getElementById("resultScreen").classList.add("hidden");
+        document.getElementById("scoreText").innerText="0";
+        loadQ();
+        window.scrollTo({top:0,behavior:"smooth"});
+      }
+
+      function loadQ() {
+        answered=false;
+        const q = questions[idx];
+        document.getElementById("questionNumberText").innerText=`Fråga ${idx+1} av ${questions.length}`;
+        document.getElementById("categoryTag").innerText=q.type;
+        document.getElementById("questionText").innerHTML=renderTerms(q.question);
+        const pct=((idx+1)/questions.length)*100;
+        document.getElementById("progressBarFill").style.width=`${pct}%`;
+        const filled=Math.round(((idx+1)/questions.length)*10);
+        document.getElementById("progressTextVisual").innerText=`${"█".repeat(filled)}${"░".repeat(10-filled)} ${idx+1}/${questions.length}`;
+        document.getElementById("nextBtnText").innerText=idx+1<questions.length?"Nästa fråga":"Se resultat";
+        document.getElementById("feedbackContainer").className="hidden mt-6 p-5 rounded-2xl border transition-all duration-300";
+
+        const opts=document.getElementById("optionsContainer");
+        opts.innerHTML="";
+        const shuffled=[...q.options]; shuffle(shuffled);
+        shuffled.forEach((opt,i) => {
+          const btn=document.createElement("button");
+          btn.className="btn-bounce w-full text-left p-4 sm:p-5 rounded-2xl border-2 border-beige-200 bg-beige-50 hover:bg-beige-100 hover:border-sage-500 transition font-medium text-base text-sage-900 flex items-start space-x-3 group cursor-pointer";
+          btn.onclick=()=>pick(i,shuffled,q.explanation);
+          const badge=document.createElement("span");
+          badge.className="w-7 h-7 rounded-xl bg-white border border-beige-300 text-sage-800 flex items-center justify-center font-bold text-sm shrink-0 group-hover:border-sage-500 group-hover:bg-sage-100 transition";
+          badge.innerText=String.fromCharCode(65+i);
+          const txt=document.createElement("span");
+          txt.className="mt-0.5 leading-snug";
+          txt.innerHTML=renderTerms(opt.text);
+          btn.appendChild(badge); btn.appendChild(txt); opts.appendChild(btn);
+        });
+      }
+
+      function pick(sel, shuffled, explanation) {
+        if (answered) return;
+        answered=true;
+        const isOk=shuffled[sel].isCorrect;
+        let pts=0;
+        if (isOk) { correct++; pts=POINTS; score+=pts; playSound("correct"); } else { wrong++; playSound("wrong"); }
+        document.getElementById("scoreText").innerText=score;
+
+        Array.from(document.getElementById("optionsContainer").children).forEach((btn,i)=>{
+          btn.disabled=true;
+          btn.classList.remove("hover:bg-beige-100","hover:border-sage-500","btn-bounce");
+          btn.classList.add("cursor-default");
+          if (shuffled[i].isCorrect) {
+            btn.className="w-full text-left p-4 sm:p-5 rounded-2xl border-2 border-emerald-500 bg-emerald-50 font-semibold text-base text-emerald-900 flex items-start space-x-3 shadow-sm";
+            btn.querySelector("span").className="w-7 h-7 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-sm shrink-0";
+            btn.querySelector("span").innerText="✓";
+          } else if (i===sel && !isOk) {
+            btn.className="w-full text-left p-4 sm:p-5 rounded-2xl border-2 border-rose-400 bg-rose-50 font-medium text-base text-rose-900 flex items-start space-x-3 opacity-90";
+            btn.querySelector("span").className="w-7 h-7 rounded-xl bg-rose-500 text-white flex items-center justify-center font-bold text-sm shrink-0";
+            btn.querySelector("span").innerText="✕";
+          } else { btn.classList.add("opacity-40"); }
+        });
+        showFeedback(isOk, explanation, pts);
+      }
+
+      function showFeedback(isOk, explanation, pts) {
+        const fc=document.getElementById("feedbackContainer");
+        fc.classList.remove("hidden");
+        fc.className=isOk
+          ?"mt-6 p-5 rounded-2xl border-2 border-emerald-300 bg-emerald-50/90 text-emerald-950 transition-all duration-300"
+          :"mt-6 p-5 rounded-2xl border-2 border-rose-200 bg-rose-50/90 text-rose-950 transition-all duration-300";
+        document.getElementById("feedbackIcon").innerText=isOk?"🎉":"💡";
+        document.getElementById("feedbackTitle").innerText=isOk?`Rätt svar! (+${pts} p)`:"Fel!";
+        document.getElementById("feedbackExplanation").innerHTML=renderTerms(explanation);
+        setTimeout(()=>fc.scrollIntoView({behavior:"smooth",block:"nearest"}),100);
+      }
+
+      function nextQuestion() { idx++; idx<questions.length ? loadQ() : showResults(); }
+
+      function showResults() {
+        document.getElementById("gameScreen").classList.add("hidden");
+        document.getElementById("gameScreen").classList.remove("flex");
+        document.getElementById("resultScreen").classList.remove("hidden");
+        document.getElementById("finalScore").innerText=score;
+        document.getElementById("finalCorrect").innerText=correct;
+        document.getElementById("finalWrong").innerText=wrong;
+        const pct=Math.round((correct/questions.length)*100);
+        document.getElementById("resultSummaryText").innerText=`Du fick ${correct} av ${questions.length} rätt (${pct} %).`;
+        document.getElementById("encouragementText").innerText=
+          pct>=85?"Utmärkt! Du behärskar metoderna för ökad försäljning mycket väl – du är redo för provet!"
+          :pct>=60?"Bra jobbat! Repetera skillnaden mellan merförsäljning, kompletteringsförsäljning och uppförsäljning, samt hur man räknar snittköp."
+          :"Bra kämpat! Gå igenom begreppen merförsäljning, kompletteringsförsäljning, uppförsäljning och snittköpsformeln en gång till.";
+        window.scrollTo({top:0,behavior:"smooth"});
+      }
+
+      function openShareModal() {
+        const url=window.location.href;
+        document.getElementById("shareUrlInput").value=url;
+        const qrc=document.getElementById("qrcode"); qrc.innerHTML="";
+        try { new QRCode(qrc,{text:url,width:140,height:140,colorDark:"#1E3F2F",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H}); }
+        catch(e) { qrc.innerText="QR-kod genereras när sidan ligger på en webbadress."; }
+        document.getElementById("shareModal").classList.remove("hidden");
+      }
+      function closeShareModal() { document.getElementById("shareModal").classList.add("hidden"); document.getElementById("copySuccessMsg").classList.add("hidden"); }
+      function copyShareUrl() {
+        const inp=document.getElementById("shareUrlInput"); inp.select();
+        navigator.clipboard.writeText(inp.value)
+          .then(()=>document.getElementById("copySuccessMsg").classList.remove("hidden"))
+          .catch(()=>{ document.execCommand("copy"); document.getElementById("copySuccessMsg").classList.remove("hidden"); });
+      }
+
+      function countType(t) { return allQuestions.filter(q=>q.type===t).length; }
+      function buildTypeFilter() {
+        const container=document.getElementById("typeFilter"); container.innerHTML="";
+        const types=[...TYPE_ORDER.filter(t=>countType(t)>0),...[...new Set(allQuestions.map(q=>q.type))].filter(t=>!TYPE_ORDER.includes(t))];
+        types.forEach(type=>{
+          const info=TYPE_INFO[type]||{icon:"❓",hint:""};
+          const btn=document.createElement("button");
+          btn.type="button"; btn.dataset.type=type; btn.onclick=()=>toggleType(type);
+          btn.innerHTML=`
+            <span class="chip-check absolute -top-2 -right-2 w-6 h-6 rounded-full bg-accentGold text-white text-xs font-bold flex items-center justify-center shadow border-2 border-white">✓</span>
+            <span class="text-2xl">${info.icon}</span>
+            <span class="flex-1 text-left leading-tight">
+              <span class="block font-bold text-sm">${type}</span>
+              <span class="chip-hint block text-xs">${info.hint}</span>
+            </span>
+            <span class="chip-count text-xs font-mono font-bold px-2 py-0.5 rounded-lg">${countType(type)}</span>`;
+          container.appendChild(btn);
+        });
+        updateFilterUI();
+      }
+      function toggleType(t) { selectedTypes.has(t)?selectedTypes.delete(t):selectedTypes.add(t); updateFilterUI(); }
+      function selectAllTypes() { selectedTypes=new Set(allQuestions.map(q=>q.type)); updateFilterUI(); }
+      function clearTypes() { selectedTypes=new Set(); updateFilterUI(); }
+      function updateFilterUI() {
+        document.querySelectorAll("#typeFilter button").forEach(btn=>{
+          const on=selectedTypes.has(btn.dataset.type);
+          btn.setAttribute("aria-pressed",on);
+          btn.className="btn-bounce relative flex items-center gap-3 w-[calc(50%-0.375rem)] sm:w-[190px] px-4 py-3 rounded-2xl border-2 transition cursor-pointer "+
+            (on?"bg-sage-700 border-sage-700 text-white shadow-md":"bg-white border-beige-300 text-sage-900 hover:border-sage-500");
+          btn.querySelector(".chip-check").style.display=on?"flex":"none";
+          btn.querySelector(".chip-hint").className="chip-hint block text-xs "+(on?"text-sage-200":"text-gray-500");
+          btn.querySelector(".chip-count").className="chip-count text-xs font-mono font-bold px-2 py-0.5 rounded-lg "+(on?"bg-sage-800 text-white":"bg-beige-100 text-sage-800");
+        });
+        const total=allQuestions.filter(q=>selectedTypes.has(q.type)).length;
+        document.getElementById("startQuestionCount").innerText=`${total} Frågor`;
+        document.getElementById("filterSummary").innerText=total===0?"Välj minst en frågetyp för att starta":`${total} ${total===1?"fråga vald":"frågor valda"}`;
+        const sb=document.getElementById("startBtn");
+        sb.disabled=total===0; sb.classList.toggle("opacity-50",total===0); sb.classList.toggle("cursor-not-allowed",total===0);
+      }
+      function backToStart() {
+        document.getElementById("resultScreen").classList.add("hidden");
+        document.getElementById("startScreen").classList.remove("hidden");
+        updateFilterUI(); window.scrollTo({top:0,behavior:"smooth"});
+      }
+
+      buildTypeFilter();
+    </script>
+  </body>
+</html>
