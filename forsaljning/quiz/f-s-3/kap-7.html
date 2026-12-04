@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quiz – Kundorienterat försäljningsarbete</title>
+    <link rel="stylesheet" href="../../css/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link href="https://fonts.googleapis.com/css2?family=Cardo:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              beige: { 50:"#FAF8F5", 100:"#F5F2EB", 200:"#E7E2D5", 300:"#D5CDBA" },
+              sage:  { 100:"#E6EFEA", 200:"#C2D8CB", 500:"#4A7C59", 700:"#2D5A43", 800:"#1E3F2F", 900:"#142B20" },
+              accentGold:"#D4A373",
+            },
+            fontFamily: { cardo:["Cardo","serif"] },
+          },
+        },
+      };
+    </script>
+    <style>
+      .term-help { position:relative; display:inline; border-bottom:1px dotted #2d5a43; color:#1e3f2f; font-weight:700; cursor:help; }
+      .term-help::after { content:attr(data-tooltip); position:absolute; bottom:calc(100% + 10px); left:50%; transform:translateX(-50%) translateY(5px); width:max-content; max-width:260px; padding:10px 14px; background:#e6efea; color:#1e3f2f; border:1px solid #c2d8cb; border-radius:12px; font-family:"Cardo"; font-size:13px; font-weight:500; line-height:1.5; text-align:left; white-space:normal; opacity:0; visibility:hidden; pointer-events:none; z-index:1000; box-shadow:0 6px 18px rgba(30,63,47,0.15); transition:opacity 0.2s ease, transform 0.2s ease; }
+      .term-help:hover::after, .term-help:focus::after { opacity:1; visibility:visible; transform:translateX(-50%) translateY(0); }
+      .btn-bounce { transition:transform 0.1s ease; }
+      .btn-bounce:active { transform:scale(0.97); }
+      .custom-shadow { box-shadow:0 4px 24px rgba(30,63,47,0.08); }
+    </style>
+  </head>
+  <body class="font-cardo min-h-screen flex flex-col justify-between selection:bg-sage-200 selection:text-sage-900">
+
+    <!-- HEADER -->
+    <header class="w-full bg-white/80 backdrop-blur border-b border-beige-200 sticky top-0 z-40 px-4 py-3 sm:px-8">
+      <div class="max-w-5xl mx-auto flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl bg-sage-700 text-white flex items-center justify-center font-bold text-xl shadow-md">🛍️</div>
+          <div>
+            <h1 class="font-cardo font-bold text-xl text-sage-900 leading-tight">Försäljning &amp; Kundservice</h1>
+            <p class="text-xs text-gray-500 font-medium">Interaktivt Klassrumsquiz &bull; Kundorienterat försäljningsarbete</p>
+          </div>
+        </div>
+        <div class="flex items-center space-x-2">
+          <button onclick="toggleSound()" class="p-2 rounded-lg bg-beige-100 hover:bg-beige-200 text-sage-800 transition text-sm" title="Ljud av/på"><span id="soundIcon">🔊</span></button>
+          <button onclick="openShareModal()" class="px-3 py-2 rounded-lg bg-sage-100 hover:bg-sage-200 text-sage-800 font-semibold text-sm transition flex items-center space-x-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg>
+            <span class="hidden sm:inline">Dela</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN -->
+    <main class="flex-grow flex items-center justify-center p-4 sm:p-6 md:p-8">
+      <div class="w-full max-w-4xl">
+
+        <!-- STARTSKÄRM -->
+        <section id="startScreen" class="bg-white rounded-3xl p-6 sm:p-10 custom-shadow border border-beige-200 text-center relative overflow-hidden">
+          <div class="absolute -top-12 -right-12 w-40 h-40 bg-sage-100 rounded-full blur-2xl opacity-60"></div>
+          <div class="absolute -bottom-12 -left-12 w-40 h-40 bg-beige-200 rounded-full blur-2xl opacity-60"></div>
+          <div class="relative z-10">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sage-100 text-sage-800 font-semibold text-sm mb-6"><span>✨</span> Utformat för Gymnasiet &amp; SFI</div>
+            <h2 class="font-cardo text-3xl sm:text-5xl font-bold text-sage-900 mb-4 leading-tight">QUIZ – KUNDORIENTERAT ARBETE</h2>
+            <p class="text-base sm:text-lg text-gray-600 max-w-2xl mx-auto mb-8 leading-relaxed">
+              Testa dina kunskaper om kundorienterat och målinriktat försäljningsarbete. Du övar på begrepp som försäljningsstrategi, målgrupp, köpupplevelse, kundlojalitet och vad som påverkar kunden före, under och efter köpet.
+            </p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto mb-10 text-left">
+              <div class="p-3 bg-beige-50 rounded-xl border border-beige-200"><div class="text-xl mb-1">❓</div><div id="startQuestionCount" class="font-semibold text-sm text-sage-900">40 Frågor</div><div class="text-xs text-gray-500">Blandade nivåer</div></div>
+              <div class="p-3 bg-beige-50 rounded-xl border border-beige-200"><div class="text-xl mb-1">🧘</div><div class="font-semibold text-sm text-sage-900">Ingen tidspress</div><div class="text-xs text-gray-500">Svara i lugn och ro</div></div>
+              <div class="p-3 bg-beige-50 rounded-xl border border-beige-200"><div class="text-xl mb-1">⭐</div><div class="font-semibold text-sm text-sage-900">Poäng</div><div class="text-xs text-gray-500">Rätt svar ger poäng</div></div>
+              <div class="p-3 bg-beige-50 rounded-xl border border-beige-200"><div class="text-xl mb-1">💡</div><div class="font-semibold text-sm text-sage-900">Enkla ord</div><div class="text-xs text-gray-500">SFI-anpassad svenska</div></div>
+            </div>
+
+            <!-- FILTER -->
+            <div class="max-w-2xl mx-auto mb-8 p-5 sm:p-6 rounded-2xl bg-beige-50 border border-beige-200 text-left">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                <h3 class="font-cardo font-bold text-xl text-sage-900">Välj frågetyper</h3>
+                <div class="flex items-center gap-1 text-xs font-semibold">
+                  <button type="button" onclick="selectAllTypes()" class="px-2.5 py-1 rounded-lg text-sage-700 hover:bg-sage-100 transition">Välj alla</button>
+                  <span class="text-beige-300">|</span>
+                  <button type="button" onclick="clearTypes()" class="px-2.5 py-1 rounded-lg text-sage-700 hover:bg-sage-100 transition">Rensa</button>
+                </div>
+              </div>
+              <p class="text-xs text-gray-500 mb-4">Klicka på en typ för att välja eller ta bort den.</p>
+              <div id="typeFilter" class="flex flex-wrap justify-center gap-3"></div>
+              <div class="mt-4 pt-4 border-t border-beige-200 flex items-center justify-center gap-2 text-sm font-semibold text-sage-800">
+                <span>📋</span><span id="filterSummary">40 frågor valda</span>
+              </div>
+            </div>
+
+            <button id="startBtn" onclick="startGame()"
+              class="btn-bounce inline-flex items-center justify-center space-x-3 px-10 py-5 bg-sage-700 hover:bg-sage-800 text-white font-bold text-xl rounded-2xl shadow-lg hover:shadow-xl transition w-full sm:w-auto">
+              <span>STARTA SPELET</span>
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+            </button>
+          </div>
+        </section>
+
+        <!-- SPELSKÄRM -->
+        <section id="gameScreen" class="hidden flex-col gap-6">
+          <div class="bg-white rounded-2xl p-4 sm:p-5 custom-shadow border border-beige-200 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="w-full sm:w-auto flex-grow max-w-md">
+              <div class="flex justify-between items-center mb-1.5 text-xs sm:text-sm font-semibold text-sage-900">
+                <span id="questionNumberText">Fråga 1 av 40</span>
+                <span id="progressTextVisual" class="font-mono text-sage-700 font-bold">█░░░░░░░░░ 1/40</span>
+              </div>
+              <div class="w-full bg-beige-100 rounded-full h-3 overflow-hidden border border-beige-200">
+                <div id="progressBarFill" class="bg-sage-700 h-full transition-all duration-300 rounded-full" style="width:2.5%"></div>
+              </div>
+            </div>
+            <div class="flex items-center space-x-2 px-4 py-2 rounded-xl bg-sage-700 text-white shadow-sm">
+              <span class="text-lg">🏆</span>
+              <div><div class="text-[10px] text-sage-200 font-bold uppercase tracking-wider">Poäng</div><div id="scoreText" class="font-mono font-bold text-base text-white">0</div></div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 sm:p-8 custom-shadow border border-beige-200 flex flex-col justify-between min-h-[420px]">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span id="categoryTag" class="px-3 py-1 rounded-lg bg-sage-100 text-sage-800 text-xs font-semibold tracking-wide uppercase">Begrepp</span>
+                <span class="hidden sm:inline-block text-xs text-gray-400 font-medium">💡 Välj ett svar nedan</span>
+              </div>
+              <h3 id="questionText" class="font-cardo text-2xl sm:text-3xl font-bold text-sage-900 leading-snug mb-6">Laddar fråga...</h3>
+            </div>
+            <div id="optionsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 my-2"></div>
+            <div id="feedbackContainer" class="hidden mt-6 p-5 rounded-2xl border transition-all duration-300">
+              <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div class="flex items-start space-x-3">
+                  <div id="feedbackIcon" class="text-2xl mt-0.5"></div>
+                  <div>
+                    <h4 id="feedbackTitle" class="font-bold text-lg leading-tight mb-1"></h4>
+                    <p id="feedbackExplanation" class="text-sm text-gray-700 leading-relaxed"></p>
+                  </div>
+                </div>
+                <button id="nextBtn" onclick="nextQuestion()"
+                  class="btn-bounce whitespace-nowrap px-6 py-3.5 bg-sage-700 hover:bg-sage-800 text-white font-bold text-base rounded-xl shadow-md transition flex items-center space-x-2 self-end sm:self-center">
+                  <span id="nextBtnText">Nästa fråga</span>
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- RESULTATSKÄRM -->
+        <section id="resultScreen" class="hidden bg-white rounded-3xl p-6 sm:p-10 custom-shadow border border-beige-200 text-center">
+          <div class="text-5xl mb-4">🎓</div>
+          <h2 class="font-cardo text-3xl sm:text-4xl font-bold text-sage-900 mb-2">Quiz klart!</h2>
+          <p class="text-gray-500 mb-8 text-base">Kundorienterat försäljningsarbete – Försäljning och Kundservice</p>
+          <div class="grid grid-cols-3 gap-4 max-w-sm mx-auto mb-8">
+            <div class="p-4 rounded-2xl bg-sage-50 border border-sage-200"><div class="text-2xl font-black text-sage-700 font-mono" id="finalScore">0</div><div class="text-xs text-sage-800 font-medium uppercase mt-1">Poäng</div></div>
+            <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200"><div class="text-2xl font-black text-emerald-700 font-mono" id="finalCorrect">0</div><div class="text-xs text-emerald-800 font-medium uppercase mt-1">Antal rätt</div></div>
+            <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200"><div class="text-2xl font-black text-rose-700 font-mono" id="finalWrong">0</div><div class="text-xs text-rose-800 font-medium uppercase mt-1">Antal fel</div></div>
+          </div>
+          <p id="resultSummaryText" class="text-sage-900 font-semibold text-lg mb-4"></p>
+          <div id="encouragementBox" class="p-5 rounded-2xl bg-sage-50 border border-sage-200 mb-8 text-left">
+            <h4 class="font-bold text-sage-900 text-lg mb-1 flex items-center gap-2"><span>🌟</span> Lärarfeedback:</h4>
+            <p id="encouragementText" class="text-sm text-sage-800 leading-relaxed"></p>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <button onclick="startGame()" class="btn-bounce px-8 py-4 bg-sage-700 hover:bg-sage-800 text-white font-bold text-lg rounded-2xl shadow-lg transition flex items-center justify-center space-x-2">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+              <span>Spela igen</span>
+            </button>
+            <button onclick="backToStart()" class="btn-bounce px-6 py-4 bg-beige-100 hover:bg-beige-200 text-sage-900 font-bold text-lg rounded-2xl border border-beige-300 transition">Ändra frågetyper</button>
+            <button onclick="openShareModal()" class="btn-bounce px-6 py-4 bg-beige-100 hover:bg-beige-200 text-sage-900 font-bold text-lg rounded-2xl border border-beige-300 transition">Dela länken</button>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <footer class="w-full text-center py-4 text-xs text-gray-500 border-t border-beige-200 bg-white/50">
+      Försäljning och Kundservice &bull; Quiz – Kundorienterat försäljningsarbete
+    </footer>
+
+    <!-- SHARE MODAL -->
+    <div id="shareModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full custom-shadow relative text-center">
+        <button onclick="closeShareModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-2xl font-bold">&times;</button>
+        <div class="flex justify-center items-center p-4 bg-beige-50 rounded-2xl border border-beige-200 mb-4 shadow-inner"><div id="qrcode"></div></div>
+        <div class="flex items-center gap-2 mb-4">
+          <input id="shareUrlInput" type="text" readonly class="w-full px-3 py-2.5 rounded-xl border border-beige-300 bg-beige-50 text-xs font-mono text-gray-700 select-all" value="" />
+          <button onclick="copyShareUrl()" class="whitespace-nowrap px-4 py-2.5 bg-sage-700 hover:bg-sage-800 text-white font-bold text-xs rounded-xl transition">Kopiera</button>
+        </div>
+        <div id="copySuccessMsg" class="hidden text-xs text-emerald-600 font-bold text-center mb-4">✓ Länken kopierad!</div>
+        <button onclick="closeShareModal()" class="w-full py-3 bg-beige-100 hover:bg-beige-200 text-sage-900 font-semibold text-sm rounded-xl">Stäng</button>
+      </div>
+    </div>
+
+    <script>
+      const termDefinitions = {
+        "Kundorienterat försäljningsarbete": "Att utgå från vad kunden behöver och vill ha.",
+        "Målinriktat försäljningsarbete":    "Att arbeta mot tydliga mål för försäljningen.",
+        "Försäljningsstrategi":              "En plan för hur företaget ska sälja sina produkter.",
+        "Kundbehov":                         "Det kunden behöver eller letar efter.",
+        "Målgrupp":                          "Den grupp människor som företaget vill nå med sina produkter.",
+        "Köpupplevelse":                     "Allt kunden upplever när hen handlar hos ett företag.",
+        "Kundresa":                          "Kundens väg från att hitta ett företag till köp och tiden efter.",
+        "Kundbemötande":                     "Hur personalen möter och behandlar kunden.",
+        "Kundlojalitet":                     "Att kunden gärna återkommer och handlar hos samma företag.",
+        "Kundrelation":                      "Kontakten och relationen mellan kunden och företaget.",
+      };
+
+      const allQuestions = [
+
+        // ── BEGREPP ──────────────────────────────────────────────────
+        {
+          type:"Begrepp",
+          question:"Vad betyder kundorienterat försäljningsarbete?",
+          options:[
+            {text:"Att sälja så mycket som möjligt oavsett vad kunden vill ha", isCorrect:false},
+            {text:"Att utgå från vad kunden behöver och vill ha", isCorrect:true},
+            {text:"Att bara fokusera på att nå försäljningsmål", isCorrect:false},
+            {text:"Att erbjuda rabatt till alla kunder", isCorrect:false},
+          ],
+          explanation:"Kundorienterat = kunden är i centrum. Personalen lyssnar, ställer frågor och föreslår produkter som passar just den kunden."
+        },
+        {
+          type:"Begrepp",
+          question:"Vad är en försäljningsstrategi?",
+          options:[
+            {text:"En lista över produkter i butiken", isCorrect:false},
+            {text:"En plan för hur företaget ska sälja sina produkter och nå sina mål", isCorrect:true},
+            {text:"En rabatt som gäller under en viss tid", isCorrect:false},
+            {text:"En utvärdering av hur försäljningen har gått", isCorrect:false},
+          ],
+          explanation:"En försäljningsstrategi är en plan – hur ska vi nå våra kunder, vad ska vi sälja och hur ska vi arbeta? Den hjälper företaget att arbeta strukturerat."
+        },
+        {
+          type:"Begrepp",
+          question:"Vad är en målgrupp?",
+          options:[
+            {text:"Alla kunder som handlat i butiken det senaste året", isCorrect:false},
+            {text:"Den grupp människor som företaget vill nå med sina produkter", isCorrect:true},
+            {text:"Personalens mål för dagen", isCorrect:false},
+            {text:"Butikens mest sålda produkt", isCorrect:false},
+          ],
+          explanation:"Målgruppen är de kunder företaget riktar sig till – t.ex. unga vuxna som tränar, barnfamiljer, eller pensionärer. Känner man sin målgrupp väljer man rätt produkter och metoder."
+        },
+        {
+          type:"Begrepp",
+          question:"Vad menas med köpupplevelse?",
+          options:[
+            {text:"Hur mycket kunden betalar för en produkt", isCorrect:false},
+            {text:"Allt kunden upplever i kontakten med företaget – före, under och efter köpet", isCorrect:true},
+            {text:"Hur snabbt kunden hittar produkten", isCorrect:false},
+            {text:"Antalet köp kunden gör per år", isCorrect:false},
+          ],
+          explanation:"Köpupplevelsen är HELA kontakten med företaget – från att kunden söker information till att köpet är klart och tiden efter. Alla delar påverkar."
+        },
+        {
+          type:"Begrepp",
+          question:"Vad betyder kundlojalitet?",
+          options:[
+            {text:"Att kunden klagar om hen är missnöjd", isCorrect:false},
+            {text:"Att kunden gärna återkommer och handlar hos samma företag", isCorrect:true},
+            {text:"Att kunden alltid väljer den billigaste produkten", isCorrect:false},
+            {text:"Att kunden är med i en kundklubb", isCorrect:false},
+          ],
+          explanation:"Kundlojalitet skapas av bra service, förtroende och positiva upplevelser. En lojal kund återkommer och rekommenderar företaget till andra."
+        },
+        {
+          type:"Begrepp",
+          question:"Vad är kundbemötande?",
+          options:[
+            {text:"Hur produkterna är placerade i butiken", isCorrect:false},
+            {text:"Hur personalen möter och behandlar kunden", isCorrect:true},
+            {text:"Priset på produkterna i sortimentet", isCorrect:false},
+            {text:"Butikens öppettider", isCorrect:false},
+          ],
+          explanation:"Kundbemötande handlar om hur personalen välkomnar, lyssnar och hjälper kunden. Ett bra bemötande gör kunden trygg och nöjd."
+        },
+        {
+          type:"Begrepp",
+          question:"Vad är en kundresa?",
+          options:[
+            {text:"När kunden reser till en annan stad för att handla", isCorrect:false},
+            {text:"Kundens väg från att hitta ett företag till köp och tiden efter", isCorrect:true},
+            {text:"En kampanj för att locka nya kunder", isCorrect:false},
+            {text:"En utvärdering av hur kunden upplevde servicen", isCorrect:false},
+          ],
+          explanation:"Kundresan = hela vägen: kunden söker information → besöker butiken → köper → får hjälp efteråt. Varje steg påverkar hur kunden upplever företaget."
+        },
+        {
+          type:"Begrepp",
+          question:"Vad är målinriktat försäljningsarbete?",
+          options:[
+            {text:"Att bara hjälpa kunder utan att tänka på resultatet", isCorrect:false},
+            {text:"Att arbeta mot tydliga mål för försäljningen", isCorrect:true},
+            {text:"Att sälja till så många kunder som möjligt utan plan", isCorrect:false},
+            {text:"Att fokusera på att ge rabatter", isCorrect:false},
+          ],
+          explanation:"Målinriktat = arbeta med tydliga mål. Företaget bestämmer vad det vill uppnå, planerar hur, genomför och följer sedan upp om målet nåddes."
+        },
+
+        // ── KUNSKAP ──────────────────────────────────────────────────
+        {
+          type:"Kunskap",
+          question:"Vilka tre delar kan kundens köpupplevelse delas in i?",
+          options:[
+            {text:"Pris, kvalitet och service", isCorrect:false},
+            {text:"Före köpet, under köpet och efter köpet", isCorrect:true},
+            {text:"Butiken, webbplatsen och reklamen", isCorrect:false},
+            {text:"Produkt, personal och lokaler", isCorrect:false},
+          ],
+          explanation:"Köpupplevelsen delas in i: 1) Före köpet (kunden söker info), 2) Under köpet (mötet med personal och butik), 3) Efter köpet (support och service)."
+        },
+        {
+          type:"Kunskap",
+          question:"Varför är det viktigt att förstå kundens behov?",
+          options:[
+            {text:"Så att säljaren kan sälja den dyraste produkten", isCorrect:false},
+            {text:"Så att säljaren kan ge rätt hjälp och rekommendera produkter som passar kunden", isCorrect:true},
+            {text:"Det är inte viktigt – alla kunder vill ha samma sak", isCorrect:false},
+            {text:"Så att butiken kan minska antalet anställda", isCorrect:false},
+          ],
+          explanation:"Utan att förstå vad kunden behöver är det svårt att hjälpa rätt. Kundorienterad försäljning börjar alltid med att lyssna och fråga."
+        },
+        {
+          type:"Kunskap",
+          question:"Hur kan ett företag skapa förtroende hos sina kunder?",
+          options:[
+            {text:"Genom att alltid erbjuda lägst pris", isCorrect:false},
+            {text:"Genom att ge korrekt information, vara ärlig och hålla vad man lovar", isCorrect:true},
+            {text:"Genom att ha många produkter i sortimentet", isCorrect:false},
+            {text:"Genom att anställa många säljare", isCorrect:false},
+          ],
+          explanation:"Förtroende byggs med ärlighet, korrekt info, att hålla löften och respektfullt bemötande. Det tar tid att bygga men är grunden för kundlojalitet."
+        },
+        {
+          type:"Kunskap",
+          question:"Varför är upplevelsen EFTER köpet viktig?",
+          options:[
+            {text:"Den är inte viktig – köpet är redan klart", isCorrect:false},
+            {text:"Bra service efter köpet kan skapa ett positivt intryck och få kunden att återkomma", isCorrect:true},
+            {text:"Det är bara viktigt om kunden klagar", isCorrect:false},
+            {text:"Efter köpet har företaget inget ansvar", isCorrect:false},
+          ],
+          explanation:"Köpupplevelsen slutar inte vid kassan. Om kunden får bra hjälp efteråt – vid frågor, problem eller reklamationer – skapar det förtroende och lojalitet."
+        },
+        {
+          type:"Kunskap",
+          question:"Vad kan ett företag göra för att skapa återkommande kunder?",
+          options:[
+            {text:"Sänka alla priser varje vecka", isCorrect:false},
+            {text:"Ge bra service, lyssna på kunden, hantera problem professionellt och hålla vad man lovar", isCorrect:true},
+            {text:"Ha fler produkter än konkurrenterna", isCorrect:false},
+            {text:"Öppna fler butiker", isCorrect:false},
+          ],
+          explanation:"Återkommande kunder skapas av positiva upplevelser och förtroende – inte av lägst pris. Bra service, ärlighet och hjälp vid problem är nyckeln."
+        },
+        {
+          type:"Kunskap",
+          question:"Vad gör en butik för att arbeta målinriktat?",
+          options:[
+            {text:"Den säljer produkter utan att planera", isCorrect:false},
+            {text:"Den bestämmer mål, planerar hur de ska nås, genomför och följer upp resultatet", isCorrect:true},
+            {text:"Den fokuserar bara på att ge kunderna rabatter", isCorrect:false},
+            {text:"Den byter personal ofta för att nå bättre resultat", isCorrect:false},
+          ],
+          explanation:"Målinriktat arbete = fyra steg: bestäm mål → planera → genomför → följ upp. Utan uppföljning vet man inte om målet nåddes eller vad som kan förbättras."
+        },
+        {
+          type:"Kunskap",
+          question:"Vad påverkar kundens upplevelse UNDER köpet?",
+          options:[
+            {text:"Hur bra reklamen är på internet", isCorrect:false},
+            {text:"Personalens bemötande, information om produkter och hur enkelt köpet genomförs", isCorrect:true},
+            {text:"Hur många produkter butiken har i lager", isCorrect:false},
+            {text:"Om kunden har handlat i butiken förut", isCorrect:false},
+          ],
+          explanation:"Under köpet påverkas upplevelsen av: bemötande, hur lätt det är att hitta produkter, information, priser och hur enkelt det är att betala."
+        },
+
+        // ── SITUATION ────────────────────────────────────────────────
+        {
+          type:"Situation",
+          question:"En kund kommer in och vet inte vilken produkt som passar. Vad gör en kundorienterad säljare?",
+          options:[
+            {text:"Visar den dyraste produkten direkt", isCorrect:false},
+            {text:"Lyssnar, ställer frågor om kundens behov och föreslår lämpliga alternativ", isCorrect:true},
+            {text:"Låter kunden titta själv utan hjälp", isCorrect:false},
+            {text:"Hänvisar kunden till butikens webbplats", isCorrect:false},
+          ],
+          explanation:"Kundorienterad försäljning = börja med att förstå kunden. Fråga vad produkten ska användas till och vad som är viktigast – sedan kan rätt produkt visas."
+        },
+        {
+          type:"Situation",
+          question:"En sportbutik vill sälja fler skor under hösten. Vad är ett bra FÖRSTA steg?",
+          options:[
+            {text:"Sänka priset på alla skor direkt", isCorrect:false},
+            {text:"Bestämma ett tydligt mål och planera hur det ska nås, t.ex. bättre exponering och mer produktkunskap", isCorrect:true},
+            {text:"Köpa in dubbelt så många skor", isCorrect:false},
+            {text:"Stänga butiken och öppna en webbshop", isCorrect:false},
+          ],
+          explanation:"Målinriktat arbete börjar med att bestämma ett tydligt mål och planera konkreta åtgärder – t.ex. visa skorna tydligare och utbilda personalen."
+        },
+        {
+          type:"Situation",
+          question:"En kund har köpt en dator och ringer med en fråga om hur den fungerar. Hur bör butiken svara?",
+          options:[
+            {text:"'Köpet är genomfört – vi kan inte hjälpa dig nu.'", isCorrect:false},
+            {text:"Hjälpa kunden professionellt – service efter köpet är en viktig del av köpupplevelsen", isCorrect:true},
+            {text:"Be kunden läsa manualen själv", isCorrect:false},
+            {text:"Hänvisa till en annan butik", isCorrect:false},
+          ],
+          explanation:"Service efter köpet är del 3 av köpupplevelsen. En kund som får hjälp efteråt känner förtroende och vill handla igen – det skapar kundlojalitet."
+        },
+        {
+          type:"Situation",
+          question:"En kund söker på internet efter en produkt, läser recensioner och jämför priser. Vilken del av köpupplevelsen är detta?",
+          options:[
+            {text:"Under köpet", isCorrect:false},
+            {text:"Före köpet", isCorrect:true},
+            {text:"Efter köpet", isCorrect:false},
+            {text:"Ingen del av köpupplevelsen", isCorrect:false},
+          ],
+          explanation:"Att söka information, läsa recensioner och jämföra priser sker FÖRE köpet. Företaget kan påverka denna fas med tydlig information och bra webbplats."
+        },
+        {
+          type:"Situation",
+          question:"Säljaren i en sportbutik frågar kunden vad skorna ska användas till. Kunden säger promenader. Säljaren visar promenadskor – inte löparskor. Vad visar detta?",
+          options:[
+            {text:"Att säljaren inte kan sitt sortiment", isCorrect:false},
+            {text:"Att säljaren arbetar kundorienterat och utgår från kundens behov", isCorrect:true},
+            {text:"Att säljaren vill sälja billiga produkter", isCorrect:false},
+            {text:"Att butiken inte har löparskor", isCorrect:false},
+          ],
+          explanation:"Kundorienterad försäljning = utgå från kundens behov. Säljaren lyssnar och visar rätt produkt – inte den dyraste eller den som ger mest provision."
+        },
+        {
+          type:"Situation",
+          question:"En butik vill förbättra kundens upplevelse FÖRE köpet. Vad kan de göra?",
+          options:[
+            {text:"Utbilda personalen i kassaarbete", isCorrect:false},
+            {text:"Ha tydlig information på webbplatsen och enkel jämförelse av produkter", isCorrect:true},
+            {text:"Erbjuda fler betalningssätt i kassan", isCorrect:false},
+            {text:"Skapa ett lojalitetsprogram", isCorrect:false},
+          ],
+          explanation:"Före köpet söker kunden information. Tydlig info på webbplatsen, bra produktbeskrivningar och enkla jämförelser gör att kunden väljer just detta företag."
+        },
+        {
+          type:"Situation",
+          question:"En kund är missnöjd och vill lämna tillbaka en produkt. Hur hanterar en professionell säljare situationen?",
+          options:[
+            {text:"Säga att butiken inte tar emot returer", isCorrect:false},
+            {text:"Lyssna, visa respekt och hjälpa kunden på ett professionellt sätt", isCorrect:true},
+            {text:"Be kunden komma tillbaka en annan dag", isCorrect:false},
+            {text:"Hänvisa kunden till chefen utan att lyssna", isCorrect:false},
+          ],
+          explanation:"Hur ett klagomål hanteras påverkar kundens hela upplevelse. En kund som bemöts med respekt och får hjälp kan fortfarande bli en lojal kund."
+        },
+        {
+          type:"Situation",
+          question:"En butik märker att kunder ofta frågar om samma sak som inte finns tydligt beskrivet. Vad bör butiken göra?",
+          options:[
+            {text:"Ignorera frågornas – det är kundernas problem", isCorrect:false},
+            {text:"Förbättra informationen om produkterna så att kunden enkelt hittar svaret", isCorrect:true},
+            {text:"Be personalen svara på frågorna utan att ändra något", isCorrect:false},
+            {text:"Ta bort produkten från sortimentet", isCorrect:false},
+          ],
+          explanation:"Tydlig information är en av de viktigaste faktorerna för en bra köpupplevelse. Om kunder ställer samma frågor är det ett tecken på att informationen behöver bli bättre."
+        },
+
+        // ── JÄMFÖRELSE ───────────────────────────────────────────────
+        {
+          type:"Jämförelse",
+          question:"Vad är skillnaden mellan kundorienterat och målinriktat försäljningsarbete?",
+          options:[
+            {text:"De är samma sak", isCorrect:false},
+            {text:"Kundorienterat = utgå från kunden; målinriktat = arbeta mot tydliga försäljningsmål", isCorrect:true},
+            {text:"Målinriktat handlar om kunden; kundorienterat om siffror", isCorrect:false},
+            {text:"Kundorienterat gäller bara stora butiker", isCorrect:false},
+          ],
+          explanation:"Kundorienterat = kunden i centrum. Målinriktat = arbeta strukturerat mot mål. De kompletterar varandra – ett bra företag är både kundorienterat OCH målinriktat."
+        },
+        {
+          type:"Jämförelse",
+          question:"Vad är skillnaden mellan köpupplevelse och kundresa?",
+          options:[
+            {text:"De är samma sak", isCorrect:false},
+            {text:"Köpupplevelse = allt kunden känner och upplever; kundresa = de steg kunden tar från intresse till köp och vidare", isCorrect:true},
+            {text:"Kundresan gäller bara näthandel", isCorrect:false},
+            {text:"Köpupplevelse handlar bara om priset", isCorrect:false},
+          ],
+          explanation:"Köpupplevelsen är det emotionella – hur kunden KÄNNER det. Kundresan beskriver de konkreta STEGEN kunden tar. Båda handlar om kontakten med företaget."
+        },
+        {
+          type:"Jämförelse",
+          question:"Vad skiljer en kund som handlar en gång från en lojal kund?",
+          options:[
+            {text:"Ingenting – alla kunder är lika värdefulla", isCorrect:false},
+            {text:"En lojal kund återkommer, rekommenderar butiken och har förtroende för företaget", isCorrect:true},
+            {text:"En lojal kund handlar alltid för mer pengar", isCorrect:false},
+            {text:"En engångskund är alltid missnöjd", isCorrect:false},
+          ],
+          explanation:"Kundlojalitet = kunden väljer att komma tillbaka. Det skapas av bra upplevelser och förtroende – inte av rabatter. En lojal kund är mer värdefull än många engångskunder."
+        },
+        {
+          type:"Jämförelse",
+          question:"Vad är skillnaden mellan att FÖRSTÅ målgruppen och att ANPASSA försäljningen?",
+          options:[
+            {text:"De är samma steg i processen", isCorrect:false},
+            {text:"Förstå = samla kunskap om kunderna; anpassa = använda den kunskapen i mötet med kunden", isCorrect:true},
+            {text:"Anpassning gäller bara prissättning", isCorrect:false},
+            {text:"Målgruppen är bara viktig vid reklam", isCorrect:false},
+          ],
+          explanation:"Förstå målgruppen = veta vilka kunderna är. Anpassa = använda den kunskapen när man möter varje enskild kund. Båda behövs för kundorienterad försäljning."
+        },
+        {
+          type:"Jämförelse",
+          question:"Vad skiljer ett professionellt bemötande från ett oprofessionellt?",
+          options:[
+            {text:"Inget – båda leder till samma kundupplevelse", isCorrect:false},
+            {text:"Professionellt = respektfullt, lyssnar, anpassar hjälpen. Oprofessionellt = ointresserat, avfärdande", isCorrect:true},
+            {text:"Professionellt bemötande = alltid ge rabatt", isCorrect:false},
+            {text:"Oprofessionellt bemötande är bara ett problem om kunden klagar", isCorrect:false},
+          ],
+          explanation:"Bemötandet påverkar hela köpupplevelsen. En kund som möts av intresse och respekt får en positiv upplevelse – oavsett om de köper eller inte."
+        },
+
+        // ── GÅTA ─────────────────────────────────────────────────────
+        {
+          type:"Gåta",
+          question:"Jag är gruppen människor som företaget vill nå med sina produkter – t.ex. unga vuxna eller barnfamiljer. Vad heter jag?",
+          options:[
+            {text:"Kundrelation", isCorrect:false},
+            {text:"Målgrupp", isCorrect:true},
+            {text:"Kundresa", isCorrect:false},
+            {text:"Köpupplevelse", isCorrect:false},
+          ],
+          explanation:"Målgruppen = de kunder företaget riktar sig till. Känner man sin målgrupp väljer man rätt produkter, rätt info och rätt säljmetoder."
+        },
+        {
+          type:"Gåta",
+          question:"Jag är planen för hur företaget ska sälja – vilka kunder, vilka produkter och vilka metoder. Vad heter jag?",
+          options:[
+            {text:"Kundlojalitet", isCorrect:false},
+            {text:"Köpupplevelse", isCorrect:false},
+            {text:"Försäljningsstrategi", isCorrect:true},
+            {text:"Kundbehov", isCorrect:false},
+          ],
+          explanation:"En försäljningsstrategi är en plan för hur företaget ska nå sina mål – vilka kunder man vänder sig till och hur man arbetar för att sälja."
+        },
+        {
+          type:"Gåta",
+          question:"Jag är allt kunden upplever när hen handlar – före, under och efter köpet. Vad heter jag?",
+          options:[
+            {text:"Målgrupp", isCorrect:false},
+            {text:"Köpupplevelse", isCorrect:true},
+            {text:"Kundlojalitet", isCorrect:false},
+            {text:"Försäljningsstrategi", isCorrect:false},
+          ],
+          explanation:"Köpupplevelsen är HELA kontakten med företaget – från att kunden söker information till service efter köpet. Alla delar räknas."
+        },
+        {
+          type:"Gåta",
+          question:"Jag händer när kunden är så nöjd att hen väljer att komma tillbaka och handla igen – och kanske rekommenderar butiken till andra. Vad heter jag?",
+          options:[
+            {text:"Köpupplevelse", isCorrect:false},
+            {text:"Kundresa", isCorrect:false},
+            {text:"Kundlojalitet", isCorrect:true},
+            {text:"Kundbemötande", isCorrect:false},
+          ],
+          explanation:"Kundlojalitet = kunden väljer dig igen. Det är resultatet av bra service, förtroende och positiva upplevelser – det mest värdefulla ett företag kan skapa."
+        },
+        {
+          type:"Gåta",
+          question:"Jag beskriver hur personalen möter och behandlar kunden – om jag är bra känner kunden sig välkommen och trygg. Vad heter jag?",
+          options:[
+            {text:"Försäljningsstrategi", isCorrect:false},
+            {text:"Kundbemötande", isCorrect:true},
+            {text:"Målgrupp", isCorrect:false},
+            {text:"Köpupplevelse", isCorrect:false},
+          ],
+          explanation:"Kundbemötande = hur personalen hälsar, lyssnar och hjälper. Det är en av de viktigaste faktorerna för en positiv köpupplevelse."
+        },
+        {
+          type:"Gåta",
+          question:"Jag är steget i köpupplevelsen när kunden läser recensioner, söker på internet och jämför produkter – innan hen ens satt foten i butiken. Vad heter jag?",
+          options:[
+            {text:"Under köpet", isCorrect:false},
+            {text:"Efter köpet", isCorrect:false},
+            {text:"Före köpet", isCorrect:true},
+            {text:"Kundresan", isCorrect:false},
+          ],
+          explanation:"Före köpet = kunden söker information. Företaget kan påverka denna fas med tydlig info på webbplatsen, bra reklam och goda recensioner."
+        },
+        {
+          type:"Gåta",
+          question:"Jag är kontakten och relationen mellan kunden och företaget – när jag är stark vill kunden gärna komma tillbaka. Vad heter jag?",
+          options:[
+            {text:"Målgrupp", isCorrect:false},
+            {text:"Köpupplevelse", isCorrect:false},
+            {text:"Försäljningsstrategi", isCorrect:false},
+            {text:"Kundrelation", isCorrect:true},
+          ],
+          explanation:"En stark kundrelation byggs över tid – med ärlighet, bra service och att hålla vad man lovar. Det är grunden för kundlojalitet."
+        },
+      ];
+
+      // ── HJÄLPFUNKTIONER ──────────────────────────────────────────
+      function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);}
+      function renderTerms(value){
+        const terms=Object.keys(termDefinitions).sort((a,b)=>b.length-a.length);
+        const pattern=new RegExp("("+terms.map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")","gi");
+        let result="",lastIndex=0;
+        for(const match of value.matchAll(pattern)){
+          const key=terms.find(k=>k.toLowerCase()===match[0].toLowerCase());
+          result+=escapeHtml(value.slice(lastIndex,match.index));
+          result+=`<abbr class="term-help" tabindex="0" data-tooltip="${escapeHtml(termDefinitions[key])}">${escapeHtml(match[0])}</abbr>`;
+          lastIndex=match.index+match[0].length;
+        }
+        return result+escapeHtml(value.slice(lastIndex));
+      }
+
+      let questions=[...allQuestions];
+      const TYPE_ORDER=["Gåta","Begrepp","Situation","Jämförelse","Kunskap"];
+      const TYPE_INFO={
+        "Gåta":       {icon:"🧩",hint:"Gissa ordet"},
+        "Begrepp":    {icon:"📖",hint:"Vad betyder ordet?"},
+        "Situation":  {icon:"🛒",hint:"Vad gör du?"},
+        "Jämförelse": {icon:"⚖️",hint:"Vad är skillnaden?"},
+        "Kunskap":    {icon:"🎓",hint:"Fakta och regler"},
+      };
+      let selectedTypes=new Set(allQuestions.map(q=>q.type));
+      const POINTS=100;
+      let idx=0,score=0,correct=0,wrong=0,soundOn=true,answered=false;
+
+      const AC=window.AudioContext||window.webkitAudioContext;
+      let ctx=null;
+      function initAudio(){try{if(!ctx&&AC)ctx=new AC();}catch(e){ctx=null;}}
+      function playSound(type){
+        if(!soundOn)return;
+        try{
+          initAudio();if(!ctx)return;
+          const osc=ctx.createOscillator(),g=ctx.createGain();
+          osc.connect(g);g.connect(ctx.destination);
+          if(type==="correct"){
+            osc.type="sine";osc.frequency.setValueAtTime(523.25,ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(659.25,ctx.currentTime+0.15);
+            g.gain.setValueAtTime(0.2,ctx.currentTime);g.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+0.3);
+            osc.start();osc.stop(ctx.currentTime+0.3);
+          }else{
+            osc.type="triangle";osc.frequency.setValueAtTime(220,ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(164.81,ctx.currentTime+0.2);
+            g.gain.setValueAtTime(0.25,ctx.currentTime);g.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+0.3);
+            osc.start();osc.stop(ctx.currentTime+0.3);
+          }
+        }catch(e){}
+      }
+      function toggleSound(){soundOn=!soundOn;document.getElementById("soundIcon").innerText=soundOn?"🔊":"🔇";}
+
+      function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}}
+
+      function startGame(){
+        initAudio();
+        questions=allQuestions.filter(q=>selectedTypes.has(q.type));
+        if(!questions.length)return;
+        shuffle(questions);
+        idx=0;score=0;correct=0;wrong=0;
+        document.getElementById("startScreen").classList.add("hidden");
+        document.getElementById("gameScreen").classList.remove("hidden");
+        document.getElementById("gameScreen").classList.add("flex");
+        document.getElementById("resultScreen").classList.add("hidden");
+        document.getElementById("scoreText").innerText="0";
+        loadQ();
+        window.scrollTo({top:0,behavior:"smooth"});
+      }
+
+      function loadQ(){
+        answered=false;
+        const q=questions[idx];
+        document.getElementById("questionNumberText").innerText=`Fråga ${idx+1} av ${questions.length}`;
+        document.getElementById("categoryTag").innerText=q.type;
+        document.getElementById("questionText").innerHTML=renderTerms(q.question);
+        const pct=((idx+1)/questions.length)*100;
+        document.getElementById("progressBarFill").style.width=`${pct}%`;
+        const filled=Math.round(((idx+1)/questions.length)*10);
+        document.getElementById("progressTextVisual").innerText=`${"█".repeat(filled)}${"░".repeat(10-filled)} ${idx+1}/${questions.length}`;
+        document.getElementById("nextBtnText").innerText=idx+1<questions.length?"Nästa fråga":"Se resultat";
+        document.getElementById("feedbackContainer").className="hidden mt-6 p-5 rounded-2xl border transition-all duration-300";
+        const opts=document.getElementById("optionsContainer");opts.innerHTML="";
+        const shuffled=[...q.options];shuffle(shuffled);
+        shuffled.forEach((opt,i)=>{
+          const btn=document.createElement("button");
+          btn.className="btn-bounce w-full text-left p-4 sm:p-5 rounded-2xl border-2 border-beige-200 bg-beige-50 hover:bg-beige-100 hover:border-sage-500 transition font-medium text-base text-sage-900 flex items-start space-x-3 group cursor-pointer";
+          btn.onclick=()=>pick(i,shuffled,q.explanation);
+          const badge=document.createElement("span");
+          badge.className="w-7 h-7 rounded-xl bg-white border border-beige-300 text-sage-800 flex items-center justify-center font-bold text-sm shrink-0 group-hover:border-sage-500 group-hover:bg-sage-100 transition";
+          badge.innerText=String.fromCharCode(65+i);
+          const txt=document.createElement("span");txt.className="mt-0.5 leading-snug";
+          txt.innerHTML=renderTerms(opt.text);
+          btn.appendChild(badge);btn.appendChild(txt);opts.appendChild(btn);
+        });
+      }
+
+      function pick(sel,shuffled,explanation){
+        if(answered)return;
+        answered=true;
+        const isOk=shuffled[sel].isCorrect;
+        let pts=0;
+        if(isOk){correct++;pts=POINTS;score+=pts;playSound("correct");}else{wrong++;playSound("wrong");}
+        document.getElementById("scoreText").innerText=score;
+        Array.from(document.getElementById("optionsContainer").children).forEach((btn,i)=>{
+          btn.disabled=true;
+          btn.classList.remove("hover:bg-beige-100","hover:border-sage-500","btn-bounce");btn.classList.add("cursor-default");
+          if(shuffled[i].isCorrect){
+            btn.className="w-full text-left p-4 sm:p-5 rounded-2xl border-2 border-emerald-500 bg-emerald-50 font-semibold text-base text-emerald-900 flex items-start space-x-3 shadow-sm";
+            btn.querySelector("span").className="w-7 h-7 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-sm shrink-0";
+            btn.querySelector("span").innerText="✓";
+          }else if(i===sel&&!isOk){
+            btn.className="w-full text-left p-4 sm:p-5 rounded-2xl border-2 border-rose-400 bg-rose-50 font-medium text-base text-rose-900 flex items-start space-x-3 opacity-90";
+            btn.querySelector("span").className="w-7 h-7 rounded-xl bg-rose-500 text-white flex items-center justify-center font-bold text-sm shrink-0";
+            btn.querySelector("span").innerText="✕";
+          }else{btn.classList.add("opacity-40");}
+        });
+        showFeedback(isOk,explanation,pts);
+      }
+
+      function showFeedback(isOk,explanation,pts){
+        const fc=document.getElementById("feedbackContainer");fc.classList.remove("hidden");
+        fc.className=isOk
+          ?"mt-6 p-5 rounded-2xl border-2 border-emerald-300 bg-emerald-50/90 text-emerald-950 transition-all duration-300"
+          :"mt-6 p-5 rounded-2xl border-2 border-rose-200 bg-rose-50/90 text-rose-950 transition-all duration-300";
+        document.getElementById("feedbackIcon").innerText=isOk?"🎉":"💡";
+        document.getElementById("feedbackTitle").innerText=isOk?`Rätt svar! (+${pts} p)`:"Fel!";
+        document.getElementById("feedbackExplanation").innerHTML=renderTerms(explanation);
+        setTimeout(()=>fc.scrollIntoView({behavior:"smooth",block:"nearest"}),100);
+      }
+
+      function nextQuestion(){idx++;idx<questions.length?loadQ():showResults();}
+
+      function showResults(){
+        document.getElementById("gameScreen").classList.add("hidden");
+        document.getElementById("gameScreen").classList.remove("flex");
+        document.getElementById("resultScreen").classList.remove("hidden");
+        document.getElementById("finalScore").innerText=score;
+        document.getElementById("finalCorrect").innerText=correct;
+        document.getElementById("finalWrong").innerText=wrong;
+        const pct=Math.round((correct/questions.length)*100);
+        document.getElementById("resultSummaryText").innerText=`Du fick ${correct} av ${questions.length} rätt (${pct} %).`;
+        document.getElementById("encouragementText").innerText=
+          pct>=85?"Utmärkt! Du förstår kundorienterat och målinriktat försäljningsarbete mycket väl. Du är redo för provet!"
+          :pct>=60?"Bra jobbat! Repetera de tre delarna av köpupplevelsen och vad som skapar kundlojalitet."
+          :"Bra kämpat! Gå igenom begreppen kundorienterat, försäljningsstrategi, målgrupp, köpupplevelse och kundlojalitet igen.";
+        window.scrollTo({top:0,behavior:"smooth"});
+      }
+
+      function openShareModal(){
+        const url=window.location.href;
+        document.getElementById("shareUrlInput").value=url;
+        const qrc=document.getElementById("qrcode");qrc.innerHTML="";
+        try{new QRCode(qrc,{text:url,width:140,height:140,colorDark:"#1E3F2F",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H});}
+        catch(e){qrc.innerText="QR-kod genereras när sidan ligger på en webbadress.";}
+        document.getElementById("shareModal").classList.remove("hidden");
+      }
+      function closeShareModal(){document.getElementById("shareModal").classList.add("hidden");document.getElementById("copySuccessMsg").classList.add("hidden");}
+      function copyShareUrl(){
+        const inp=document.getElementById("shareUrlInput");inp.select();
+        navigator.clipboard.writeText(inp.value)
+          .then(()=>document.getElementById("copySuccessMsg").classList.remove("hidden"))
+          .catch(()=>{document.execCommand("copy");document.getElementById("copySuccessMsg").classList.remove("hidden");});
+      }
+
+      function countType(t){return allQuestions.filter(q=>q.type===t).length;}
+      function buildTypeFilter(){
+        const container=document.getElementById("typeFilter");container.innerHTML="";
+        const types=[...TYPE_ORDER.filter(t=>countType(t)>0),...[...new Set(allQuestions.map(q=>q.type))].filter(t=>!TYPE_ORDER.includes(t))];
+        types.forEach(type=>{
+          const info=TYPE_INFO[type]||{icon:"❓",hint:""};
+          const btn=document.createElement("button");
+          btn.type="button";btn.dataset.type=type;btn.onclick=()=>toggleType(type);
+          btn.innerHTML=`
+            <span class="chip-check absolute -top-2 -right-2 w-6 h-6 rounded-full bg-accentGold text-white text-xs font-bold flex items-center justify-center shadow border-2 border-white">✓</span>
+            <span class="text-2xl">${info.icon}</span>
+            <span class="flex-1 text-left leading-tight">
+              <span class="block font-bold text-sm">${type}</span>
+              <span class="chip-hint block text-xs">${info.hint}</span>
+            </span>
+            <span class="chip-count text-xs font-mono font-bold px-2 py-0.5 rounded-lg">${countType(type)}</span>`;
+          container.appendChild(btn);
+        });
+        updateFilterUI();
+      }
+      function toggleType(t){selectedTypes.has(t)?selectedTypes.delete(t):selectedTypes.add(t);updateFilterUI();}
+      function selectAllTypes(){selectedTypes=new Set(allQuestions.map(q=>q.type));updateFilterUI();}
+      function clearTypes(){selectedTypes=new Set();updateFilterUI();}
+      function updateFilterUI(){
+        document.querySelectorAll("#typeFilter button").forEach(btn=>{
+          const on=selectedTypes.has(btn.dataset.type);
+          btn.setAttribute("aria-pressed",on);
+          btn.className="btn-bounce relative flex items-center gap-3 w-[calc(50%-0.375rem)] sm:w-[190px] px-4 py-3 rounded-2xl border-2 transition cursor-pointer "+
+            (on?"bg-sage-700 border-sage-700 text-white shadow-md":"bg-white border-beige-300 text-sage-900 hover:border-sage-500");
+          btn.querySelector(".chip-check").style.display=on?"flex":"none";
+          btn.querySelector(".chip-hint").className="chip-hint block text-xs "+(on?"text-sage-200":"text-gray-500");
+          btn.querySelector(".chip-count").className="chip-count text-xs font-mono font-bold px-2 py-0.5 rounded-lg "+(on?"bg-sage-800 text-white":"bg-beige-100 text-sage-800");
+        });
+        const total=allQuestions.filter(q=>selectedTypes.has(q.type)).length;
+        document.getElementById("startQuestionCount").innerText=`${total} Frågor`;
+        document.getElementById("filterSummary").innerText=total===0?"Välj minst en frågetyp för att starta":`${total} ${total===1?"fråga vald":"frågor valda"}`;
+        const sb=document.getElementById("startBtn");
+        sb.disabled=total===0;sb.classList.toggle("opacity-50",total===0);sb.classList.toggle("cursor-not-allowed",total===0);
+      }
+      function backToStart(){
+        document.getElementById("resultScreen").classList.add("hidden");
+        document.getElementById("startScreen").classList.remove("hidden");
+        updateFilterUI();window.scrollTo({top:0,behavior:"smooth"});
+      }
+
+      buildTypeFilter();
+    </script>
+  </body>
+</html>
