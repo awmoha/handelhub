@@ -1,0 +1,888 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Övningsprov – Försäljning och kundservice nivå 3</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cardo:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              beige: { 50:"#FAF8F5", 100:"#F5F2EB", 200:"#E7E2D5", 300:"#D5CDBA" },
+              sage:  { 100:"#E6EFEA", 200:"#C2D8CB", 500:"#4A7C59", 700:"#2D5A43", 800:"#1E3F2F", 900:"#142B20" },
+              accentGold:"#D4A373",
+            },
+            fontFamily: { cardo:["Cardo","serif"] },
+          },
+        },
+      };
+    </script>
+    <style>
+      .custom-shadow { box-shadow: 0 4px 24px rgba(30,63,47,0.08); }
+      .btn-bounce { transition: transform 0.1s ease; }
+      .btn-bounce:active { transform: scale(0.97); }
+
+      /* Flerval */
+      .opt-btn { transition: background 0.15s, border-color 0.15s; }
+      .opt-btn:disabled { cursor: default; }
+      .opt-btn.selected-correct  { background:#ecfdf5; border-color:#10b981; color:#065f46; }
+      .opt-btn.selected-wrong    { background:#fff1f2; border-color:#f43f5e; color:#9f1239; opacity:0.9; }
+      .opt-btn.show-correct      { background:#ecfdf5; border-color:#10b981; color:#065f46; }
+      .opt-btn.dimmed            { opacity:0.4; }
+
+      /* Matcha */
+      .match-item { cursor:pointer; transition: background 0.15s, border-color 0.15s; }
+      .match-item.active  { background:#e6efea; border-color:#2d5a43; }
+      .match-item.matched { background:#ecfdf5; border-color:#10b981; cursor:default; opacity:0.75; }
+      .match-item.wrong-flash { animation: flashRed 0.5s; }
+      @keyframes flashRed { 0%,100%{background:#fff1f2;border-color:#f43f5e;} 50%{background:#ffe4e6;} }
+
+      .drop-zone { min-height:48px; transition: background 0.15s, border-color 0.15s; }
+      .drop-zone.has-match { background:#ecfdf5; border-color:#10b981; }
+      .drop-zone.wrong-answer { background:#fff1f2; border-color:#f43f5e; }
+      .drop-zone.correct-answer { background:#ecfdf5; border-color:#10b981; }
+
+      @media print { .no-print { display:none; } }
+    </style>
+  </head>
+  <body class="font-cardo min-h-screen bg-beige-50 selection:bg-sage-200 selection:text-sage-900">
+
+    <!-- NAMNSKÄRM -->
+    <div id="nameScreen" class="min-h-screen flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl p-8 sm:p-12 custom-shadow border border-beige-200 max-w-lg w-full text-center">
+        <div class="w-16 h-16 rounded-2xl bg-sage-700 text-white flex items-center justify-center text-3xl mx-auto mb-6 shadow-md">📋</div>
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sage-100 text-sage-800 font-semibold text-sm mb-4">
+          Övningsprov Försäljning och kundservice 3 &bull; 2026
+        </div>
+        <h1 class="font-cardo text-3xl sm:text-4xl font-bold text-sage-900 mb-2 leading-tight">Övningsprov</h1>
+        <p class="text-lg text-sage-700 font-semibold mb-1">Försäljning och kundservice nivå 3</p>
+        <p class="text-sm text-gray-500 mb-8">28 uppgifter &bull; Svara på alla frågor &bull; Välj ett svar per fråga</p>
+
+        <div class="text-left mb-6">
+          <label class="block text-sm font-bold text-sage-900 mb-2">Ditt namn *</label>
+          <input id="nameInput" type="text" placeholder="Förnamn Efternamn"
+            class="w-full px-4 py-3 rounded-xl border-2 border-beige-300 bg-beige-50 text-sage-900 font-medium text-base focus:outline-none focus:border-sage-700 transition"
+            onkeydown="if(event.key==='Enter') startExam()" />
+          <p id="nameError" class="hidden text-sm text-rose-600 mt-1">Ange ditt namn för att starta provet.</p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-beige-50 border border-beige-200 text-left mb-6 text-sm text-gray-600 space-y-1">
+          <p>✔ Provet består av 28 flervalsuppgifter och matchningsfrågor.</p>
+          <p>✔ Välj ett svar på flervalsfrågor om inget annat anges.</p>
+          <p>✔ Du kan inte ändra ett svar efter att du bekräftat det.</p>
+          <p>✔ Du ser ditt resultat efter provet.</p>
+        </div>
+
+        <button onclick="startExam()" class="btn-bounce w-full py-4 bg-sage-700 hover:bg-sage-800 text-white font-bold text-lg rounded-2xl shadow-lg transition">
+          Starta provet →
+        </button>
+      </div>
+    </div>
+
+    <!-- PROVSKÄRM -->
+    <div id="examScreen" class="hidden max-w-3xl mx-auto px-4 py-8">
+
+      <!-- Header -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 custom-shadow border border-beige-200 mb-6 flex items-center justify-between flex-wrap gap-3">
+        <div>
+          <div class="text-xs text-gray-400 font-medium uppercase tracking-wider">Övningsprov</div>
+          <div class="font-bold text-sage-900 text-base" id="examNameDisplay"></div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="text-right">
+            <div class="text-xs text-gray-400">Besvarade</div>
+            <div class="font-mono font-bold text-sage-700 text-base" id="answeredCount">0 / 28</div>
+          </div>
+          <button onclick="submitExam()" id="submitBtn"
+            class="btn-bounce px-5 py-2.5 bg-sage-700 hover:bg-sage-800 text-white font-bold text-sm rounded-xl shadow transition">
+            Lämna in
+          </button>
+        </div>
+      </div>
+
+      <!-- Frågor -->
+      <div id="questionsContainer" class="space-y-6"></div>
+
+      <!-- Lämna in -->
+      <div class="mt-8 flex justify-center">
+        <button onclick="submitExam()" class="btn-bounce px-10 py-4 bg-sage-700 hover:bg-sage-800 text-white font-bold text-lg rounded-2xl shadow-lg transition">
+          Lämna in provet →
+        </button>
+      </div>
+    </div>
+
+    <!-- RESULTATSKÄRM -->
+    <div id="resultScreen" class="hidden min-h-screen flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl p-8 sm:p-12 custom-shadow border border-beige-200 max-w-2xl w-full">
+
+        <!-- Rubrik -->
+        <div class="text-center mb-8">
+          <div class="w-16 h-16 rounded-2xl bg-sage-700 text-white flex items-center justify-center text-3xl mx-auto mb-4 shadow-md">🎓</div>
+          <div class="text-xs text-gray-400 font-medium uppercase tracking-wider mb-1">Jensen Komvux &bull; 2026</div>
+          <h2 class="font-cardo text-3xl font-bold text-sage-900 mb-1">Övningsprov klart</h2>
+          <p class="text-sage-700 font-semibold text-lg" id="resultName"></p>
+          <p class="text-sm text-gray-400 mt-1">Försäljning och kundservice nivå 3</p>
+        </div>
+
+        <!-- Poäng -->
+        <div class="grid grid-cols-3 gap-4 mb-6">
+          <div class="p-4 rounded-2xl bg-sage-50 border border-sage-200 text-center">
+            <div class="text-3xl font-black text-sage-700 font-mono" id="resPoints">0</div>
+            <div class="text-xs text-sage-800 font-semibold uppercase mt-1">Poäng</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-center">
+            <div class="text-3xl font-black text-emerald-700 font-mono" id="resCorrect">0</div>
+            <div class="text-xs text-emerald-800 font-semibold uppercase mt-1">Rätt svar</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-center">
+            <div class="text-3xl font-black text-rose-700 font-mono" id="resWrong">0</div>
+            <div class="text-xs text-rose-800 font-semibold uppercase mt-1">Fel svar</div>
+          </div>
+        </div>
+
+        <!-- Betygsindikator -->
+        <div class="p-5 rounded-2xl bg-beige-50 border border-beige-200 mb-6 text-center">
+          <div class="text-4xl mb-2" id="resEmoji">🏆</div>
+          <p class="font-bold text-sage-900 text-lg" id="resGrade"></p>
+          <p class="text-sm text-gray-600 mt-1" id="resFeedback"></p>
+        </div>
+
+        <!-- Genomgång -->
+        <div class="mb-6">
+          <h3 class="font-bold text-sage-900 text-base mb-3">📋 Genomgång av dina svar</h3>
+          <div id="reviewList" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3">
+          <button onclick="restartExam()" class="btn-bounce flex-1 py-3 bg-sage-700 hover:bg-sage-800 text-white font-bold rounded-xl transition">
+            Gör om provet
+          </button>
+          <button onclick="window.print()" class="btn-bounce flex-1 py-3 bg-beige-100 hover:bg-beige-200 text-sage-900 font-bold rounded-xl border border-beige-300 transition no-print">
+            Skriv ut resultatet
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      /* ═══════════════════════════════════════════════
+         PROVDATA  –  28 frågor exakt som i PDF:en
+         Rätt svar markerade med isCorrect:true
+      ══════════════════════════════════════════════ */
+      const QUESTIONS = [
+        // 1 – FLERVAL
+        {
+          id:1, type:"mc", points:1,
+          question:"Vad är skillnaden mellan ett behov och ett önskemål?",
+          options:[
+            {text:"Behov: kunden behöver en vinterjacka för jobbet. Önskemål: kunden vill ha en specifik färg och ett visst märke.", isCorrect:true},
+            {text:"Ett behov handlar alltid om pris, medan ett önskemål handlar om kvalitet.", isCorrect:false},
+            {text:"Ett behov är något kunden redan har köpt, medan ett önskemål är något kunden ska köpa.", isCorrect:false},
+            {text:"Ett behov är något företaget vill sälja, medan ett önskemål är något säljaren rekommenderar.", isCorrect:false},
+          ]
+        },
+        {
+          id:2, type:"mc", points:1,
+          question:"Vad betyder verbal kommunikation och kommunikation med ord?",
+          options:[
+            {text:"Det är samma sak.", isCorrect:false},
+            {text:"Det betyder kroppsspråk.", isCorrect:false},
+            {text:"Verbal kommunikation betyder när man pratar, icke-verbal kommunikation betyder kroppsspråk.", isCorrect:true},
+            {text:"Det betyder att lyssna utan att prata.", isCorrect:false},
+          ]
+        },
+        {
+          id:3, type:"mc", points:1,
+          question:"Vad betyder kundorienterad försäljning?",
+          options:[
+            {text:"Att sälja så många produkter som möjligt till alla kunder.", isCorrect:false},
+            {text:"Att utgå från kundens behov och hjälpa kunden att hitta rätt produkt.", isCorrect:true},
+            {text:"Att alltid rekommendera den dyraste produkten.", isCorrect:false},
+            {text:"Att låta kunden välja utan att ge någon information.", isCorrect:false},
+          ]
+        },
+        {
+          id:4, type:"mc", points:1,
+          question:"Vad är kundens totala köpupplevelse?",
+          options:[
+            {text:"Bara tiden när kunden betalar.", isCorrect:false},
+            {text:"Allt kunden upplever före, under och efter köpet.", isCorrect:true},
+            {text:"Bara hur produkten fungerar efter köpet.", isCorrect:false},
+            {text:"Endast hur säljaren presenterar produkten.", isCorrect:false},
+          ]
+        },
+        {
+          id:5, type:"mc", points:1,
+          question:"Vad är ett exempel på en kunds behov?",
+          options:[
+            {text:"Kunden vill köpa en produkt som passar sin situation.", isCorrect:true},
+            {text:"Säljaren vill sälja en produkt som snart går ut.", isCorrect:false},
+            {text:"Butiken vill alltid sälja den dyraste varan.", isCorrect:false},
+            {text:"Kunden måste köpa samma produkt som andra kunder.", isCorrect:false},
+          ]
+        },
+        {
+          id:6, type:"mc", points:1,
+          question:"Vad är aktivt lyssnande i ett kundmöte?",
+          options:[
+            {text:"Att vänta på sin tur att prata.", isCorrect:false},
+            {text:"Att lyssna på kunden och visa att man förstår vad kunden säger.", isCorrect:true},
+            {text:"Att snabbt ge kunden ett svar utan att lyssna färdigt.", isCorrect:false},
+            {text:"Att bara lyssna på kunder som vill köpa något.", isCorrect:false},
+          ]
+        },
+        {
+          id:7, type:"mc", points:1,
+          question:"Vad är en produktfördel?",
+          options:[
+            {text:"En egenskap som gör produkten användbar för kunden.", isCorrect:true},
+            {text:"Ett pris som alltid är lägre än konkurrenternas.", isCorrect:false},
+            {text:"En produkt som bara finns i en färg.", isCorrect:false},
+            {text:"En produkt som säljaren själv tycker om.", isCorrect:false},
+          ]
+        },
+        {
+          id:8, type:"mc", points:1,
+          question:"Vad är en produktdemonstration?",
+          options:[
+            {text:"När säljaren beskriver produktens egenskaper och fördelar med ord.", isCorrect:false},
+            {text:"När säljaren visar hur produkten fungerar eller används i praktiken.", isCorrect:true},
+            {text:"När kunden jämför produktens pris med andra produkter.", isCorrect:false},
+            {text:"När säljaren presenterar produktens viktigaste information före köpet.", isCorrect:false},
+          ]
+        },
+        {
+          id:9, type:"mc", points:1,
+          question:"Vad innebär merförsäljning?",
+          options:[
+            {text:"Att sälja en produkt som kunden inte behöver.", isCorrect:false},
+            {text:"Att erbjuda en extra produkt som passar kundens köp.", isCorrect:true},
+            {text:"Att alltid sälja den billigaste produkten.", isCorrect:false},
+            {text:"Att ge kunden rabatt på alla produkter.", isCorrect:false},
+          ]
+        },
+        {
+          id:10, type:"mc", points:1,
+          question:"Vad betyder snittköp?",
+          options:[
+            {text:"Hur många kunder som besöker butiken varje dag.", isCorrect:false},
+            {text:"Det genomsnittliga beloppet som en kund handlar för.", isCorrect:true},
+            {text:"Hur mycket en produkt kostar i inköp.", isCorrect:false},
+            {text:"Hur många produkter butiken har i lager.", isCorrect:false},
+          ]
+        },
+        {
+          id:11, type:"mc", points:1,
+          question:"Vad är kund- och säljpsykologi?",
+          options:[
+            {text:"Hur man tvingar kunden att köpa en produkt.", isCorrect:false},
+            {text:"Hur kundens tankar, känslor och beteenden kan påverka ett köp.", isCorrect:true},
+            {text:"Hur man bestämmer butikens öppettider.", isCorrect:false},
+            {text:"Hur man räknar butikens lager.", isCorrect:false},
+          ]
+        },
+        {
+          id:12, type:"mc", points:1,
+          question:"Vad är en bra presentationsteknik?",
+          options:[
+            {text:"Att läsa all information snabbt från ett papper.", isCorrect:false},
+            {text:"Att tala tydligt, ha en tydlig struktur och anpassa presentationen.", isCorrect:true},
+            {text:"Att bara visa produktens pris.", isCorrect:false},
+            {text:"Att använda samma presentation för alla kunder.", isCorrect:false},
+          ]
+        },
+        {
+          id:13, type:"mc", points:1,
+          question:"Varför ska försäljningsarbete utvärderas?",
+          options:[
+            {text:"För att hitta vad som fungerar och vad som kan förbättras.", isCorrect:true},
+            {text:"För att kontrollera vilka kunder som handlar mest.", isCorrect:false},
+            {text:"För att kunna sluta ge kundservice.", isCorrect:false},
+            {text:"För att alltid öka priset på produkterna.", isCorrect:false},
+          ]
+        },
+        {
+          id:14, type:"mc", points:1,
+          question:"Vilket är ett exempel på ett försäljningsmål?",
+          options:[
+            {text:"Att alla kunder ska vara nöjda varje dag.", isCorrect:false},
+            {text:"Att sälja för 100 000 kronor under en månad.", isCorrect:true},
+            {text:"Att ha många produkter i butiken.", isCorrect:false},
+            {text:"Att alltid sälja samma antal produkter.", isCorrect:false},
+          ]
+        },
+        {
+          id:15, type:"mc", points:1,
+          question:"Vad betyder att demonstrera en produkt och visa hur produkten fungerar?",
+          options:[
+            {text:"Att skriva reklam om produkten och visa reklamen till nöjda kunder.", isCorrect:false},
+            {text:"Det är samma sak.", isCorrect:true},
+            {text:"Demonstrera betyder att butiksäljare ska visa produkter till företaget.", isCorrect:false},
+            {text:"Att berätta produktens namn, priset, egenskaper och fördelar om produkten för att kunden ska bli nöjd.", isCorrect:false},
+          ]
+        },
+        {
+          id:16, type:"mc", points:1,
+          question:"Vilket alternativ visar både en produktegenskap och en produktfördel?",
+          options:[
+            {text:"Egenskapen beskriver VAD produkten har; fördelen förklarar VARFÖR det är bra för kunden.", isCorrect:true},
+            {text:"Egenskapen handlar om pris; fördelen om kvalitet.", isCorrect:false},
+            {text:"Fördelen är alltid billigare att nämna.", isCorrect:false},
+            {text:"De är samma sak.", isCorrect:false},
+          ]
+        },
+        {
+          id:17, type:"mc", points:1,
+          question:"Varför ska säljaren anpassa sin presentation efter kunden?",
+          options:[
+            {text:"Alla kunder vill ha exakt samma information.", isCorrect:false},
+            {text:"Kunder har olika kunskaper och behov – rätt information gör det lättare att välja.", isCorrect:true},
+            {text:"Det sparar tid för säljaren.", isCorrect:false},
+            {text:"Butikschefen kräver det.", isCorrect:false},
+          ]
+        },
+        {
+          id:18, type:"mc", points:1,
+          question:"Vad är skillnaden mellan exponering och produktplacering?",
+          options:[
+            {text:"Exponering handlar om HUR produkter visas; produktplacering om VAR de placeras i butiken.", isCorrect:true},
+            {text:"Produktplacering gäller bara kylvaror.", isCorrect:false},
+            {text:"Exponering är bara reklam utanför butiken.", isCorrect:false},
+            {text:"Exponering är färg och ljus i butiken, dvs hur produkter visas. Produktplacering handlar om VAR de produkter placerar utanför butiken.", isCorrect:false},
+          ]
+        },
+        {
+          id:19, type:"mc", points:1,
+          question:"Hur skapar en säljare förtroende hos kunden?",
+          options:[
+            {text:"Genom att erbjuda rabatt på alla produkter.", isCorrect:false},
+            {text:"Genom ärlighet, korrekt information, att lyssna och inte pressa kunden.", isCorrect:true},
+            {text:"Genom att prata så fort som möjligt om produkterna.", isCorrect:false},
+            {text:"Genom att bara visa de dyraste produkterna.", isCorrect:false},
+          ]
+        },
+        {
+          id:20, type:"mc", points:1,
+          question:"Vad skiljer kundpsykologi från säljpsykologi?",
+          options:[
+            {text:"Kundpsykologi = hur kunden tänker och beter sig; säljpsykologi = hur säljaren förstår och anpassar sig.", isCorrect:true},
+            {text:"Säljpsykologi handlar om prissättning.", isCorrect:false},
+            {text:"Kundpsykologi är bara för marknadsföring.", isCorrect:false},
+            {text:"De är samma sak.", isCorrect:false},
+          ]
+        },
+        {
+          id:21, type:"mc", points:1,
+          question:"Vad betyder kundorienterat försäljningsarbete?",
+          options:[
+            {text:"Att sälja så många produkter som möjligt.", isCorrect:false},
+            {text:"Att utgå från kundens behov och önskemål.", isCorrect:true},
+            {text:"Att alltid rekommendera den dyraste produkten.", isCorrect:false},
+            {text:"Att arbeta utan försäljningsmål.", isCorrect:false},
+          ]
+        },
+        {
+          id:22, type:"mc", points:1,
+          question:"Vad betyder målinriktat försäljningsarbete?",
+          options:[
+            {text:"Att arbeta mot tydliga mål för försäljningen.", isCorrect:true},
+            {text:"Att endast fokusera på kundens reklamationer.", isCorrect:false},
+            {text:"Att sälja utan att planera.", isCorrect:false},
+            {text:"Att alltid ge kunden rabatt.", isCorrect:false},
+          ]
+        },
+        {
+          id:23, type:"mc", points:1,
+          question:"Vad är en försäljningsstrategi?",
+          options:[
+            {text:"En lista över företagets anställda.", isCorrect:false},
+            {text:"En plan för hur företaget ska arbeta för att sälja produkter eller tjänster.", isCorrect:true},
+            {text:"En regel för hur kunder ska betala.", isCorrect:false},
+            {text:"En plan för hur butiken ska stängas.", isCorrect:false},
+          ]
+        },
+        {
+          id:24, type:"mc", points:1,
+          question:"Vilka tre delar kan kundens köpupplevelse delas in i?",
+          options:[
+            {text:"Planering, reklam och försäljning.", isCorrect:false},
+            {text:"Pris, kvalitet och garanti.", isCorrect:false},
+            {text:"Före köpet, under köpet och efter köpet.", isCorrect:true},
+            {text:"Butik, lager och kontor.", isCorrect:false},
+          ]
+        },
+
+        // 25 – MATCHNING: Försäljningsmetoder
+        {
+          id:25, type:"match", points:6,
+          question:"Matcha varje beskrivning med rätt försäljningsmetod.",
+          items:[
+            {left:"Erbjuda kunden en extra produkt",                           right:"Merförsäljning"},
+            {left:"Erbjuda en produkt som passar ihop med kundens köp",        right:"Kompletteringsförsäljning"},
+            {left:"Visa kunden en dyrare eller mer avancerad produkt",         right:"Uppförsäljning"},
+            {left:"Genomsnittligt belopp per köp",                             right:"Snittköp"},
+            {left:"Erbjuda mobilskal och skärmskydd när kunden köper en mobil",right:"Kompletteringsförsäljning"},
+            {left:"Visa ett dyrare par skor som passar kundens behov",         right:"Uppförsäljning"},
+          ],
+          targets:["Merförsäljning","Kompletteringsförsäljning","Uppförsäljning","Snittköp"]
+        },
+
+        // 26 – MATCHNING: Utvärdering
+        {
+          id:26, type:"match", points:6,
+          question:"Matcha varje beskrivning med rätt område inom utvärdering av försäljningsarbete.",
+          items:[
+            {left:"Jämföra försäljningen mellan januari och februari",          right:"Försäljningssiffror"},
+            {left:"Kontrollera om butiken nådde sitt veckomål",                 right:"Uppföljning av försäljningsmål"},
+            {left:"Samla in kundernas kommentarer och recensioner",             right:"Kundernas upplevelse"},
+            {left:"Undersöka hur personalen bemöter kunder",                    right:"Personalens försäljningsarbete"},
+            {left:"Ta reda på vilka produkter som säljer bäst",                 right:"Försäljningssiffror"},
+            {left:"Kontrollera om personalen lyssnar på kundernas behov",       right:"Personalens försäljningsarbete"},
+          ],
+          targets:["Försäljningssiffror","Uppföljning av försäljningsmål","Kundernas upplevelse","Personalens försäljningsarbete"]
+        },
+
+        // 27 – MATCHNING: Lagar
+        {
+          id:27, type:"match", points:6,
+          question:"Matcha varje situation med rätt lag eller regelverk.",
+          items:[
+            {left:"Fel på en mobiltelefon som kunden köpt av ett företag",       right:"Konsumentköplagen"},
+            {left:"Felaktigt arbete utfört av en bilverkstad",                   right:"Konsumenttjänstlagen"},
+            {left:"Kunden ångrar ett köp som gjorts på internet",                right:"Distansavtalslagen"},
+            {left:"Butiken ska visa tydliga priser och jämförpriser",            right:"Prisinformationslagen"},
+            {left:"Reklam får inte vara vilseledande eller aggressiv",           right:"Marknadsföringslagen"},
+            {left:"Företaget ska skydda kundens personuppgifter",               right:"GDPR"},
+          ],
+          targets:["Konsumentköplagen","Distansavtalslagen","Konsumenttjänstlagen","Marknadsföringslagen","Prisinformationslagen","GDPR"]
+        },
+
+        // 28 – MATCHNING: Kommunikation
+        {
+          id:28, type:"match", points:7,
+          question:"Matcha varje exempel med rätt kommunikationsform.",
+          items:[
+            {left:'En säljare hälsar på kunden med orden "Hej, välkommen!"',    right:"Verbal kommunikation"},
+            {left:"En säljare ler mot kunden.",                                  right:"Icke-verbal kommunikation"},
+            {left:"En kund ställer en fråga och säljaren svarar med ord.",       right:"Verbal kommunikation"},
+            {left:"En säljare förklarar en produkts egenskaper för kunden.",     right:"Verbal kommunikation"},
+            {left:"En säljare nickar medan kunden berättar vad hen behöver.",    right:"Icke-verbal kommunikation"},
+            {left:"En säljare skriver ett meddelande till kunden med information om en vara.", right:"Verbal kommunikation"},
+            {left:"En säljare visar intresse genom ögonkontakt och kroppsspråk.",right:"Icke-verbal kommunikation"},
+          ],
+          targets:["Verbal kommunikation","Icke-verbal kommunikation"]
+        },
+      ];
+
+      /* ══════════════ STATE ══════════════ */
+      let studentName = "";
+      let mcAnswers   = {};   // {qId: optionIndex}
+      let matchAnswers= {};   // {qId: {itemIndex: target}}
+      let submitted   = false;
+
+      /* ══════════════ NAMNSKÄRM ══════════════ */
+      function startExam() {
+        const val = document.getElementById("nameInput").value.trim();
+        if (!val) {
+          document.getElementById("nameError").classList.remove("hidden");
+          document.getElementById("nameInput").focus();
+          return;
+        }
+        studentName = val;
+        document.getElementById("nameScreen").classList.add("hidden");
+        document.getElementById("examScreen").classList.remove("hidden");
+        document.getElementById("examNameDisplay").textContent = studentName;
+        renderQuestions();
+      }
+
+      /* Shuffle answer choices at the start of each attempt. */
+      function shuffleArray(array) {
+        const shuffled = [...array];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        return shuffled;
+      }
+
+      /* ══════════════ RENDERA FRÅGOR ══════════════ */
+      function renderQuestions() {
+        // Keep question order fixed, but shuffle answer choices every attempt.
+        QUESTIONS.forEach(q => {
+          if (q.type === "mc") q.options = shuffleArray(q.options);
+          if (q.type === "match") q.targets = shuffleArray(q.targets);
+        })
+        const container = document.getElementById("questionsContainer");
+        container.innerHTML = "";
+        QUESTIONS.forEach(q => {
+          const wrapper = document.createElement("div");
+          wrapper.className = "bg-white rounded-2xl p-5 sm:p-7 custom-shadow border border-beige-200";
+          wrapper.id = "q" + q.id;
+
+          // Rubrik
+          const hdr = document.createElement("div");
+          hdr.className = "flex items-start gap-3 mb-4";
+          hdr.innerHTML = `
+            <div class="w-8 h-8 rounded-lg bg-sage-700 text-white flex items-center justify-center font-bold text-sm shrink-0 mt-0.5">${q.id}</div>
+            <div>
+              <div class="text-xs text-gray-400 font-semibold uppercase tracking-wide mb-1">${q.type==="mc"?"Flerval":"Matchning"} &bull; ${q.points} ${q.points===1?"poäng":"poäng"}</div>
+              <h3 class="font-cardo text-xl font-bold text-sage-900 leading-snug">${q.question}</h3>
+            </div>`;
+          wrapper.appendChild(hdr);
+
+          if (q.type === "mc") {
+            renderMC(wrapper, q);
+          } else {
+            renderMatch(wrapper, q);
+          }
+
+          container.appendChild(wrapper);
+        });
+      }
+
+      /* ── Flerval ── */
+      function renderMC(wrapper, q) {
+        const grid = document.createElement("div");
+        grid.className = "grid grid-cols-1 gap-2.5 pl-11";
+
+        q.options.forEach((opt, i) => {
+          const btn = document.createElement("button");
+          btn.className = "opt-btn w-full text-left px-4 py-3 rounded-xl border-2 border-beige-200 bg-beige-50 hover:bg-beige-100 hover:border-sage-500 font-medium text-base text-sage-900 flex items-start gap-3 transition";
+          btn.id = `q${q.id}_opt${i}`;
+          btn.onclick = () => selectMC(q.id, i, q.options.length);
+
+          const badge = document.createElement("span");
+          badge.className = "w-6 h-6 rounded-lg bg-white border border-beige-300 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5";
+          badge.textContent = String.fromCharCode(65+i);
+
+          const txt = document.createElement("span");
+          txt.className = "leading-snug";
+          txt.textContent = opt.text;
+
+          btn.appendChild(badge);
+          btn.appendChild(txt);
+          grid.appendChild(btn);
+        });
+
+        wrapper.appendChild(grid);
+      }
+
+      function selectMC(qId, optIdx, total) {
+        if (submitted || mcAnswers[qId] !== undefined) return;
+        mcAnswers[qId] = optIdx;
+        updateAnsweredCount();
+
+        for (let i = 0; i < total; i++) {
+          const btn = document.getElementById(`q${qId}_opt${i}`);
+          btn.disabled = true;
+          btn.classList.remove("hover:bg-beige-100","hover:border-sage-500");
+        }
+
+        // Mark the selected option without revealing whether it is correct.
+        const chosen = document.getElementById(`q${qId}_opt${optIdx}`);
+        chosen.classList.add("border-sage-700", "bg-sage-100");
+      }
+
+      /* ── Matchning (klick-baserad) ── */
+      function renderMatch(wrapper, q) {
+        matchAnswers[q.id] = {};
+        const container = document.createElement("div");
+        container.className = "pl-11";
+
+        // Instruktion
+        const instr = document.createElement("p");
+        instr.className = "text-sm text-gray-500 mb-4";
+        instr.textContent = "Klicka på ett påstående (vänster) och sedan på rätt kategori (höger).";
+        container.appendChild(instr);
+
+        const layout = document.createElement("div");
+        layout.className = "flex flex-col sm:flex-row gap-4";
+
+        // Vänster – påståenden
+        const leftCol = document.createElement("div");
+        leftCol.className = "flex-1 space-y-2";
+        leftCol.id = `match_left_${q.id}`;
+
+        q.items.forEach((item, i) => {
+          const el = document.createElement("div");
+          el.className = "match-item px-3 py-2.5 rounded-xl border-2 border-beige-200 bg-beige-50 text-sm font-medium text-sage-900 select-none";
+          el.id = `match_item_${q.id}_${i}`;
+          el.textContent = item.left;
+          el.onclick = () => selectItem(q.id, i);
+          leftCol.appendChild(el);
+        });
+
+        // Höger – dropzoner
+        const rightCol = document.createElement("div");
+        rightCol.className = "flex-1 space-y-2";
+
+        q.targets.forEach(target => {
+          const zone = document.createElement("div");
+          zone.className = "drop-zone rounded-xl border-2 border-beige-200 bg-white p-2 flex flex-col gap-1.5";
+          zone.id = `zone_${q.id}_${target.replace(/\s+/g,"_")}`;
+
+          const label = document.createElement("div");
+          label.className = "text-xs font-bold text-sage-800 uppercase tracking-wide px-1 pb-1 border-b border-beige-200";
+          label.textContent = target;
+          zone.appendChild(label);
+
+          zone.onclick = () => dropOnZone(q.id, target);
+          rightCol.appendChild(zone);
+        });
+
+        layout.appendChild(leftCol);
+        layout.appendChild(rightCol);
+        container.appendChild(layout);
+        wrapper.appendChild(container);
+      }
+
+      let selectedItem = null; // {qId, itemIdx}
+
+      function selectItem(qId, itemIdx) {
+        if (submitted) return;
+        const q = QUESTIONS.find(x=>x.id===qId);
+        // Om redan matchad
+        if (matchAnswers[qId][itemIdx] !== undefined) return;
+
+        // Avmarkera föregående
+        if (selectedItem) {
+          const prev = document.getElementById(`match_item_${selectedItem.qId}_${selectedItem.itemIdx}`);
+          if (prev) prev.classList.remove("active");
+        }
+
+        if (selectedItem && selectedItem.qId===qId && selectedItem.itemIdx===itemIdx) {
+          selectedItem=null; return;
+        }
+        selectedItem = {qId, itemIdx};
+        const el = document.getElementById(`match_item_${qId}_${itemIdx}`);
+        el.classList.add("active");
+      }
+
+      function dropOnZone(qId, target) {
+        if (submitted || !selectedItem || selectedItem.qId!==qId) return;
+        const itemIdx = selectedItem.itemIdx;
+        const q = QUESTIONS.find(x=>x.id===qId);
+        const item = q.items[itemIdx];
+
+        // Markera item som matchad
+        const el = document.getElementById(`match_item_${qId}_${itemIdx}`);
+        el.classList.remove("active");
+        el.classList.add("matched");
+
+        // Spara svar
+        matchAnswers[qId][itemIdx] = target;
+        selectedItem = null;
+
+        // Lägg text i zonen
+        const zoneId = `zone_${qId}_${target.replace(/\s+/g,"_")}`;
+        const zone = document.getElementById(zoneId);
+        const chip = document.createElement("div");
+        chip.className = "text-xs px-2 py-1 rounded-lg bg-sage-100 text-sage-900 font-medium";
+        chip.textContent = item.left;
+        zone.appendChild(chip);
+        zone.classList.add("has-match");
+
+        updateAnsweredCount();
+      }
+
+      /* ══════════════ RÄKNA BESVARADE ══════════════ */
+      function updateAnsweredCount() {
+        let done = 0;
+        QUESTIONS.forEach(q => {
+          if (q.type==="mc") {
+            if (mcAnswers[q.id] !== undefined) done++;
+          } else {
+            if (Object.keys(matchAnswers[q.id]||{}).length === q.items.length) done++;
+          }
+        });
+        document.getElementById("answeredCount").textContent = `${done} / 28`;
+      }
+
+      /* ══════════════ LÄMNA IN ══════════════ */
+      function submitExam() {
+        // Kontrollera om alla svarade
+        let unanswered = [];
+        QUESTIONS.forEach(q => {
+          if (q.type==="mc" && mcAnswers[q.id]===undefined) unanswered.push(q.id);
+          if (q.type==="match") {
+            const done = Object.keys(matchAnswers[q.id]||{}).length;
+            if (done < q.items.length) unanswered.push(q.id);
+          }
+        });
+        if (unanswered.length > 0) {
+          if (!confirm(`Du har inte svarat på alla frågor (${unanswered.length} kvar). Vill du ändå lämna in?`)) return;
+        }
+
+        submitted = true;
+        // Visa rätt/fel på matchningsfrågor
+        QUESTIONS.filter(q=>q.type==="match").forEach(q => {
+          q.items.forEach((item,i) => {
+            const givenTarget = (matchAnswers[q.id]||{})[i];
+            const zoneId = givenTarget ? `zone_${q.id}_${givenTarget.replace(/\s+/g,"_")}` : null;
+            if (givenTarget === item.right) {
+              // Rätt – grön
+            } else {
+              // Fel – markera chip rött om det placerades fel
+              if (zoneId) {
+                const zone = document.getElementById(zoneId);
+                // hitta chipet som matchar texten
+                Array.from(zone.querySelectorAll(".text-xs.px-2")).forEach(chip=>{
+                  if(chip.textContent===item.left){
+                    chip.className="text-xs px-2 py-1 rounded-lg bg-rose-100 text-rose-800 font-medium";
+                  }
+                });
+              }
+            }
+          });
+        });
+
+        showResults();
+      }
+
+      /* ══════════════ ENKLA FÖRKLARINGAR ══════════════ */
+      function getSimpleExplanation(qId, answerText) {
+        const explanations = {
+          1: "Ett behov är något kunden behöver. Ett önskemål är något kunden gärna vill ha, till exempel en viss färg.",
+          2: "Verbal kommunikation är ord, till exempel när vi pratar. Icke-verbal kommunikation är kroppsspråk, till exempel att le eller nicka.",
+          3: "Kundorienterad försäljning betyder att säljaren lyssnar på kunden och hjälper kunden att hitta rätt produkt.",
+          4: "Köpupplevelsen är allt kunden upplever: före köpet, när kunden handlar och efter köpet.",
+          5: "Kundens behov handlar om vad kunden behöver i sin egen situation.",
+          6: "Aktivt lyssnande betyder att lyssna noga och visa kunden att man förstår.",
+          7: "En produktfördel berättar varför en egenskap är bra och hjälper kunden.",
+          8: "En produktdemonstration betyder att visa hur en produkt fungerar eller används.",
+          9: "Merförsäljning är att erbjuda en extra produkt som passar kundens köp.",
+          10: "Snittköp är det genomsnittliga beloppet som en kund handlar för vid ett köp.",
+          11: "Kund- och säljpsykologi handlar om hur tankar, känslor och beteenden påverkar försäljningen.",
+          12: "En bra presentation är tydlig, har en bra ordning och passar kunden.",
+          13: "När vi utvärderar ser vi vad som fungerar bra och vad vi kan göra bättre.",
+          14: "Ett försäljningsmål är ett tydligt mål, till exempel att sälja för 100 000 kronor på en månad.",
+          15: "Att demonstrera betyder att visa hur produkten fungerar i praktiken.",
+          16: "En egenskap berättar vad produkten har. En fördel berättar varför det är bra för kunden.",
+          17: "Kunder är olika. Därför behöver säljaren ge information som passar kundens behov och kunskap.",
+          18: "Exponering är hur produkterna visas. Produktplacering är var produkterna står i butiken.",
+          19: "Kunden får förtroende när säljaren är ärlig, ger rätt information och inte pressar kunden.",
+          20: "Kundpsykologi handlar om kunden. Säljpsykologi handlar om hur säljaren förstår kunden och anpassar sitt arbete.",
+          21: "Kundorienterat arbete betyder att utgå från kundens behov och önskemål.",
+          22: "Målinriktat arbete betyder att arbeta mot tydliga mål.",
+          23: "En försäljningsstrategi är en plan för hur företaget ska sälja sina produkter eller tjänster.",
+          24: "Kundens köpupplevelse delas in i före köpet, under köpet och efter köpet."
+        };
+        const matchExplanations = {
+          "Merförsäljning": "Merförsäljning betyder att erbjuda kunden en extra produkt.",
+          "Kompletteringsförsäljning": "Kompletteringsförsäljning betyder att erbjuda något som passar ihop med det kunden köper.",
+          "Uppförsäljning": "Uppförsäljning betyder att visa ett dyrare eller mer avancerat alternativ som passar kundens behov.",
+          "Snittköp": "Snittköp är det genomsnittliga beloppet som kunden handlar för.",
+          "Försäljningssiffror": "Försäljningssiffror visar vad och hur mycket butiken har sålt.",
+          "Uppföljning av försäljningsmål": "Uppföljning betyder att kontrollera om butiken har nått sitt mål.",
+          "Kundernas upplevelse": "Det handlar om vad kunderna tycker och upplever, till exempel genom kommentarer och recensioner.",
+          "Personalens försäljningsarbete": "Det handlar om hur personalen möter kunder, lyssnar och hjälper till.",
+          "Konsumentköplagen": "Lagen gäller när en privatperson köper en vara av ett företag.",
+          "Konsumenttjänstlagen": "Lagen gäller vissa tjänster som ett företag gör åt en privatperson, till exempel reparation.",
+          "Distansavtalslagen": "Lagen innehåller regler för köp på distans, till exempel köp på internet.",
+          "Prisinformationslagen": "Lagen säger att priser ska visas tydligt och korrekt.",
+          "Marknadsföringslagen": "Reklam får inte lura kunden eller vara vilseledande.",
+          "GDPR": "GDPR handlar om att skydda personuppgifter, till exempel namn och kontaktuppgifter.",
+          "Verbal kommunikation": "Verbal kommunikation använder ord, både när vi pratar och skriver.",
+          "Icke-verbal kommunikation": "Icke-verbal kommunikation är kroppsspråk, till exempel leenden, ögonkontakt och nickningar."
+        };
+        return explanations[qId] || matchExplanations[answerText] || "Läs det rätta svaret igen. Det visar vad begreppet betyder och hur det används.";
+      }
+
+      /* ══════════════ RESULTAT ══════════════ */
+      function showResults() {
+        let totalPoints = 0;
+        let earned = 0;
+        let correctCount = 0;
+        let wrongCount = 0;
+        let reviewHTML = "";
+
+        QUESTIONS.forEach(q => {
+          totalPoints += q.points;
+
+          if (q.type === "mc") {
+            const ans = mcAnswers[q.id];
+            const isCorrect = ans !== undefined && q.options[ans].isCorrect;
+            if (isCorrect) { earned += 1; correctCount++; }
+            else wrongCount++;
+
+            const icon = isCorrect ? "✅" : "❌";
+            const given = ans !== undefined ? q.options[ans].text : "– Ej besvarad –";
+            const correct = q.options.find(o=>o.isCorrect).text;
+            reviewHTML += `
+              <div class="p-3 rounded-xl border ${isCorrect?"border-emerald-200 bg-emerald-50":"border-rose-200 bg-rose-50"} text-sm">
+                <div class="font-bold text-sage-900 mb-1">${icon} Fråga ${q.id}: ${q.question}</div>
+                <div class="text-gray-600">Ditt svar: <span class="font-medium">${given}</span></div>
+                ${!isCorrect?`<div class="text-emerald-700 mt-1">Rätt svar: <span class="font-medium">${correct}</span></div><div class="text-sage-900 mt-1"><span class="font-semibold">Förklaring:</span> ${getSimpleExplanation(q.id, correct)}</div>`:""}
+              </div>`;
+          }
+
+          if (q.type === "match") {
+            let qCorrect = 0;
+            const answers = matchAnswers[q.id] || {};
+            let wrongItemsHTML = "";
+            q.items.forEach((item, i) => {
+              if (answers[i] === item.right) {
+                qCorrect++;
+              } else {
+                wrongCount++;
+                const given = answers[i] || "Du har inte svarat";
+                wrongItemsHTML += `
+                  <div class="mt-3 pt-3 border-t border-rose-200">
+                    <div class="font-medium">${item.left}</div>
+                    <div class="text-gray-600 mt-1">Ditt svar: ${given}</div>
+                    <div class="text-emerald-700 mt-1">Rätt svar: ${item.right}</div>
+                    <div class="text-sage-900 mt-1"><span class="font-semibold">Förklaring:</span> ${getSimpleExplanation(q.id, item.right)}</div>
+                  </div>`;
+              }
+            });
+            const pts = Math.min(qCorrect, q.points);
+            earned += pts;
+            correctCount += qCorrect;
+            reviewHTML += `
+              <div class="p-3 rounded-xl border ${qCorrect===q.items.length?"border-emerald-200 bg-emerald-50":"border-rose-200 bg-rose-50"} text-sm">
+                <div class="font-bold text-sage-900 mb-1">${qCorrect===q.items.length?"✅":"❌"} Fråga ${q.id} (Matchning): ${qCorrect}/${q.items.length} rätt • ${pts}/${q.points} poäng</div>
+                ${wrongItemsHTML}
+              </div>`;
+          }
+        });
+
+        const pct = Math.round((earned/totalPoints)*100);
+        let grade="", emoji="🎓", feedback="";
+        if(pct>=85){ grade="Mycket bra!"; emoji="🏆"; feedback="Du behärskar kursmaterialet mycket väl. Riktigt bra jobbat!"; }
+        else if(pct>=65){ grade="Bra jobbat!"; emoji="⭐"; feedback="Du kan det mesta. Repetera de delar du tyckte var svåra."; }
+        else if(pct>=50){ grade="Godkänt – fortsätt öva!"; emoji="📚"; feedback="Du är på rätt väg! Gå igenom de begrepp du är osäker på."; }
+        else { grade="Öva mer!"; emoji="💪"; feedback="Gå tillbaka till kapitlen och repetera. Du klarar det!"; }
+
+        document.getElementById("resultName").textContent = studentName;
+        document.getElementById("resPoints").textContent  = `${earned}/${totalPoints}p`;
+        document.getElementById("resCorrect").textContent = correctCount;
+        document.getElementById("resWrong").textContent   = wrongCount;
+        document.getElementById("resEmoji").textContent   = emoji;
+        document.getElementById("resGrade").textContent   = grade;
+        document.getElementById("resFeedback").textContent= feedback;
+        document.getElementById("reviewList").innerHTML   = reviewHTML;
+
+        document.getElementById("examScreen").classList.add("hidden");
+        document.getElementById("resultScreen").classList.remove("hidden");
+        window.scrollTo({top:0,behavior:"smooth"});
+      }
+
+      /* ══════════════ GÖR OM ══════════════ */
+      function restartExam() {
+        mcAnswers    = {};
+        matchAnswers = {};
+        selectedItem = null;
+        submitted    = false;
+        document.getElementById("resultScreen").classList.add("hidden");
+        document.getElementById("nameScreen").classList.remove("hidden");
+        document.getElementById("nameInput").value = "";
+        window.scrollTo({top:0,behavior:"smooth"});
+      }
+    </script>
+  </body>
+</html>
