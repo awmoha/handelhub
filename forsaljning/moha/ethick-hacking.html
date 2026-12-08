@@ -1,0 +1,1178 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ethical Hacker – Practice Quiz</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cardo:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              beige: { 50:"#FAF8F5", 100:"#F5F2EB", 200:"#E7E2D5", 300:"#D5CDBA" },
+              night:  { 700:"#1a2744", 800:"#111c35", 900:"#0a1120" },
+              cyber:  { 400:"#38bdf8", 500:"#0ea5e9", 600:"#0284c7" },
+              neon:   { 400:"#4ade80", 500:"#22c55e" },
+            },
+            fontFamily: { cardo:["Cardo","serif"] },
+          },
+        },
+      };
+    </script>
+    <style>
+      body { background: #0a1120; color: #e2e8f0; }
+      .card { background: #111c35; border: 1px solid #1e3a5f; }
+      .btn-opt { background:#0f1f38; border:2px solid #1e3a5f; color:#cbd5e1; transition: all 0.15s; }
+      .btn-opt:hover:not(:disabled) { border-color:#38bdf8; background:#0c2a4a; color:#fff; }
+      .btn-opt:disabled { cursor:default; }
+      .btn-opt.correct   { background:#052e16; border-color:#22c55e; color:#bbf7d0; }
+      .btn-opt.wrong     { background:#2d0a0a; border-color:#f43f5e; color:#fecaca; opacity:.9; }
+      .btn-opt.show-ok   { background:#052e16; border-color:#22c55e; color:#bbf7d0; }
+      .btn-opt.dimmed    { opacity:.35; }
+      .btn-bounce        { transition:transform .1s; }
+      .btn-bounce:active { transform:scale(.97); }
+      .custom-shadow     { box-shadow: 0 4px 32px rgba(0,0,0,.5); }
+      .progress-bar      { background:#1e3a5f; border-radius:999px; height:6px; }
+      .progress-fill     { background:#38bdf8; border-radius:999px; height:6px; transition:width .3s; }
+      .round-pill        { font-size:.7rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; padding:.2rem .7rem; border-radius:999px; background:#0ea5e918; border:1px solid #0ea5e940; color:#38bdf8; }
+      .feedback-box      { border-radius:1rem; padding:1rem 1.25rem; margin-top:1.25rem; font-size:.875rem; line-height:1.6; }
+      .feedback-correct  { background:#052e1680; border:1px solid #22c55e55; color:#bbf7d0; }
+      .feedback-wrong    { background:#2d0a0a80; border:1px solid #f43f5e55; color:#fecaca; }
+      .tag { display:inline-block; font-size:.65rem; font-weight:700; text-transform:uppercase; letter-spacing:.07em; padding:.15rem .55rem; border-radius:.4rem; }
+      .tag-mc   { background:#0ea5e918; color:#38bdf8; border:1px solid #0ea5e940; }
+      .tag-match{ background:#a855f718; color:#c084fc; border:1px solid #a855f740; }
+      .multi-badge { background:#f59e0b18; border:1px solid #f59e0b40; color:#fcd34d; font-size:.65rem; font-weight:700; padding:.15rem .55rem; border-radius:.4rem; }
+    </style>
+  </head>
+  <body class="font-cardo min-h-screen">
+
+    <!-- ══════════════════ START SCREEN ══════════════════ -->
+    <div id="startScreen" class="min-h-screen flex items-center justify-center p-4">
+      <div class="card rounded-3xl p-8 sm:p-12 custom-shadow max-w-lg w-full text-center">
+        <div class="text-5xl mb-4">🔐</div>
+        <div class="round-pill inline-block mb-4">Self-Paced Practice</div>
+        <h1 class="font-cardo text-3xl sm:text-4xl font-bold mb-2" style="color:#38bdf8">Ethical Hacker</h1>
+        <p class="text-slate-400 mb-8 text-sm">50 questions · 5 rounds · 10 questions each</p>
+
+        <div class="grid grid-cols-5 gap-2 mb-8">
+          <div class="p-3 rounded-xl text-center" style="background:#0f1f38; border:1px solid #1e3a5f">
+            <div class="text-lg font-bold" style="color:#38bdf8">1</div><div class="text-xs text-slate-400">APIs &amp; Recon</div>
+          </div>
+          <div class="p-3 rounded-xl text-center" style="background:#0f1f38; border:1px solid #1e3a5f">
+            <div class="text-lg font-bold" style="color:#38bdf8">2</div><div class="text-xs text-slate-400">Methodology</div>
+          </div>
+          <div class="p-3 rounded-xl text-center" style="background:#0f1f38; border:1px solid #1e3a5f">
+            <div class="text-lg font-bold" style="color:#38bdf8">3</div><div class="text-xs text-slate-400">Social Eng.</div>
+          </div>
+          <div class="p-3 rounded-xl text-center" style="background:#0f1f38; border:1px solid #1e3a5f">
+            <div class="text-lg font-bold" style="color:#38bdf8">4</div><div class="text-xs text-slate-400">Attacks</div>
+          </div>
+          <div class="p-3 rounded-xl text-center" style="background:#0f1f38; border:1px solid #1e3a5f">
+            <div class="text-lg font-bold" style="color:#38bdf8">5</div><div class="text-xs text-slate-400">Post-Exploit</div>
+          </div>
+        </div>
+
+        <button onclick="goToRoundSelect()" class="btn-bounce w-full py-4 font-bold text-lg rounded-2xl" style="background:#0ea5e9; color:#fff">
+          Choose a Round →
+        </button>
+      </div>
+    </div>
+
+    <!-- ══════════════════ ROUND SELECT ══════════════════ -->
+    <div id="roundScreen" class="hidden min-h-screen flex items-center justify-center p-4">
+      <div class="card rounded-3xl p-8 custom-shadow max-w-lg w-full">
+        <button onclick="showStart()" class="text-slate-400 hover:text-white text-sm mb-6 flex items-center gap-1">← Back</button>
+        <h2 class="font-cardo text-2xl font-bold mb-6" style="color:#38bdf8">Select a Round</h2>
+        <div class="space-y-3" id="roundButtons"></div>
+      </div>
+    </div>
+
+    <!-- ══════════════════ QUIZ SCREEN ══════════════════ -->
+    <div id="quizScreen" class="hidden max-w-3xl mx-auto px-4 py-8">
+
+      <!-- Header bar -->
+      <div class="card rounded-2xl p-4 mb-6 flex items-center justify-between gap-4 flex-wrap custom-shadow">
+        <div class="flex items-center gap-3">
+          <button onclick="goToRoundSelect()" class="text-slate-400 hover:text-white text-sm">← Rounds</button>
+          <span class="round-pill" id="roundLabel">Round 1</span>
+        </div>
+        <div class="flex-grow max-w-xs">
+          <div class="progress-bar"><div id="progressFill" class="progress-fill" style="width:10%"></div></div>
+        </div>
+        <div class="text-sm font-mono" style="color:#38bdf8" id="qCounter">1 / 10</div>
+      </div>
+
+      <!-- Question card -->
+      <div class="card rounded-3xl p-6 sm:p-8 custom-shadow mb-4" id="questionCard">
+        <div class="flex items-center gap-2 mb-4">
+          <span class="tag tag-mc" id="qTypeTag">Multiple Choice</span>
+          <span class="multi-badge hidden" id="multiTag">Choose two</span>
+          <span class="text-xs text-slate-500 ml-auto" id="qNumGlobal">Q1</span>
+        </div>
+        <h3 class="font-cardo text-xl sm:text-2xl font-bold leading-snug mb-6" id="questionText" style="color:#e2e8f0"></h3>
+        <div id="optionsContainer" class="space-y-2.5"></div>
+        <div id="feedbackBox" class="hidden feedback-box"></div>
+        <div class="mt-5 flex justify-end hidden" id="nextBtnWrap">
+          <button onclick="nextQ()" class="btn-bounce px-6 py-3 rounded-xl font-bold text-sm" style="background:#0ea5e9; color:#fff" id="nextBtn">Next question →</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ══════════════════ ROUND RESULT ══════════════════ -->
+    <div id="resultScreen" class="hidden min-h-screen flex items-center justify-center p-4">
+      <div class="card rounded-3xl p-8 sm:p-12 custom-shadow max-w-lg w-full text-center">
+        <div class="text-5xl mb-4" id="resEmoji">🏆</div>
+        <div class="round-pill inline-block mb-3" id="resRoundLabel">Round 1 complete</div>
+        <h2 class="font-cardo text-3xl font-bold mb-1" style="color:#38bdf8" id="resScore">0/10</h2>
+        <p class="text-slate-400 text-sm mb-6" id="resPercent">0%</p>
+
+        <div class="grid grid-cols-2 gap-3 mb-6">
+          <div class="p-4 rounded-2xl" style="background:#052e1640; border:1px solid #22c55e30">
+            <div class="text-2xl font-black font-mono" style="color:#4ade80" id="resCorrect">0</div>
+            <div class="text-xs text-slate-400 mt-1 uppercase tracking-wide">Correct</div>
+          </div>
+          <div class="p-4 rounded-2xl" style="background:#2d0a0a40; border:1px solid #f43f5e30">
+            <div class="text-2xl font-black font-mono" style="color:#f87171" id="resWrong">0</div>
+            <div class="text-xs text-slate-400 mt-1 uppercase tracking-wide">Wrong</div>
+          </div>
+        </div>
+
+        <p class="text-sm text-slate-300 mb-8" id="resFeedback"></p>
+
+        <div class="flex flex-col gap-3">
+          <button onclick="retryRound()" class="btn-bounce w-full py-3 font-bold rounded-xl" style="background:#0ea5e9;color:#fff">Retry this round</button>
+          <button onclick="goToRoundSelect()" class="btn-bounce w-full py-3 font-bold rounded-xl" style="background:#0f1f38;border:1px solid #1e3a5f;color:#cbd5e1">Choose another round</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+    /* ══════════════════════════════════════════════
+       ALL 50 QUESTIONS
+    ══════════════════════════════════════════════ */
+    const ALL_QUESTIONS = [
+
+      /* ─── ROUND 1  (Q1–Q10) ─── */
+      {
+        id:1, round:1,
+        type:"multi", // choose two
+        question:"Which are two best practices used to secure APIs? (Choose two.)",
+        options:[
+          "Use reputable and standard libraries to create the APIs",
+          "Make internal API documentation mandatory",
+          "Discussing company API development on public forums",
+          "Secure API services to provide HTTP endpoints only",
+          "Keep API implementation and API security into one tier",
+        ],
+        correct:[0,1],
+        feedback:"Rätt svar är att använda välkända, standardiserade bibliotek och att kräva intern dokumentation. Dessa hjälper dig att bygga och granska API:et säkert. Publicera ALDRIG information om API-utveckling på offentliga forum, och API-säkerhet bör hållas i ett separat lager från implementationen."
+      },
+      {
+        id:2, round:1,
+        type:"mc",
+        question:"Which type of threat actors use cybercrime attacks to promote what they believe in?",
+        options:["State-sponsored","Hacktivists","Organized crime","Insider threats"],
+        correct:[1],
+        feedback:"Hacktivister drivs av ideologi, inte pengar. De använder cyberangrepp för att lyfta fram en åsikt eller protestera. Exempel: Anonymus som angriper webbplatser för politiska ändamål."
+      },
+      {
+        id:3, round:1,
+        type:"mc",
+        question:"A company conducted a penetration test 6 months ago. However, they have acquired new firewalls and servers. Why would an administrator request a new penetration test?",
+        options:[
+          "The attack surface has changed with the new equipment added.",
+          "The servers require independent performance evaluation.",
+          "The core data has been moved to the cloud infrastructure.",
+          "New cloud-based applications have been implemented.",
+        ],
+        correct:[0],
+        feedback:"Attack surface (angreppsyta) = alla möjliga ingångar för en angripare. Ny utrustning ändrar nätverket och kan skapa nya risker, även om syftet var att förbättra säkerheten. Därför behövs ett nytt penetrationstest."
+      },
+      {
+        id:4, round:1,
+        type:"mc",
+        question:"A penetration tester wants to discover who owns a domain name. Which tool can be used?",
+        options:["h8mail","Maltego","WHOIS","Exif"],
+        correct:[2],
+        feedback:"WHOIS är en tjänst/kommando som visar offentlig registreringsinformation om en domän – vem som registrerat den, hos vilken registrator, och när. Det är ett passivt informationsinsamlingsverktyg."
+      },
+      {
+        id:5, round:1,
+        type:"mc",
+        question:"A penetration tester wants to quickly discover all live hosts on 192.168.0.0/24. Which nmap command performs a ping sweep?",
+        options:[
+          "nmap 192.168.1.0/24 -open",
+          "nmap -sP 192.168.0.0/24",
+          "nmap -sV 192.168.0.255",
+          "nmap -sn 192.168.0.0/24",
+          "nmap -p 1-65535 localhost",
+        ],
+        correct:[3],
+        feedback:"Flaggan -sn instruerar Nmap att bara göra host discovery (ping sweep) utan portskanning. /24 innebär 256 IP-adresser. Kör bara skanningar på system du äger eller har tillstånd att testa."
+      },
+      {
+        id:6, round:1,
+        type:"mc",
+        question:"A penetration tester runs nmap -sF -p 80 192.168.1.1 against a Windows host and receives an RST packet. What conclusion can be drawn on port 80?",
+        options:[
+          "Undetermined as this is a default response on a Windows system",
+          "Port 80 is open",
+          "Port 80 is closed",
+          "Port 80 is open/filtered",
+        ],
+        correct:[0],
+        feedback:"En FIN-scan fungerar dåligt mot Windows. Windows svarar alltid med RST oavsett portens status. Därför kan vi INTE avgöra om porten är öppen eller stängd – svaret är obestämt (undetermined)."
+      },
+      {
+        id:7, round:1,
+        type:"mc",
+        question:"Which common tool is used by penetration testers to craft packets?",
+        options:["h8mail","pip3","nmap","Recon-ng","Scapy"],
+        correct:[4],
+        feedback:"Scapy är ett Python-baserat ramverk för att skapa, skicka, fånga och analysera nätverkspaket. Det används för att förstå protokoll och testa nätverksbeteende. Kräver root-/admin-behörighet för att modifiera paket."
+      },
+      {
+        id:8, round:1,
+        type:"mc",
+        question:"Why should a tester use query throttling techniques when running an authorized penetration test on a live network?",
+        options:[
+          "To limit bandwidth on resource heavy applications",
+          "To reduce the number of attack threads being sent to the target at the same time",
+          "To limit bandwidth on real-time antivirus and malware scanners",
+          "To create a larger attack surface on the target",
+        ],
+        correct:[1],
+        feedback:"Query throttling = begränsa hastigheten eller antalet förfrågningar. På ett live-system kan för många samtidiga trådar belasta nätverket eller göra tjänster långsamma. Minska antalet trådar för att minska påverkan på verksamheten."
+      },
+      {
+        id:9, round:1,
+        type:"mc",
+        question:"Why would an organization hire a red team?",
+        options:[
+          "To install equipment to protect against physical intrusion",
+          "To play the role of a threat actor by exposing vulnerabilities regarding technology",
+          "To defend the organization against cybersecurity threats",
+          "To evaluate the work of the security team of the organization",
+        ],
+        correct:[1],
+        feedback:"Ett red team efterliknar en verklig angripare för att testa hur väl teknik, människor och fysiska skydd fungerar. De hittar svagheter och rapporterar dem. De installerar inte skydd; de testar dem."
+      },
+      {
+        id:10, round:1,
+        type:"match",
+        question:"Match the healthcare sector term to the respective description.",
+        pairs:[
+          {left:"Healthcare provider",     right:"A person or an organization that provides patient or medical services"},
+          {left:"Health plan",             right:"A government program that pays for healthcare"},
+          {left:"Business associates",     right:"A person or organization that performs certain functions involving the use of PHI on behalf of a covered entity"},
+          {left:"Healthcare clearinghouse",right:"An entity that processes nonstandard health information into a standard format"},
+        ],
+        feedback:"Healthcare provider = den som ger vård. Health plan = betalningsprogram/försäkring. Business associates = extern part som hanterar skyddad hälsoinformation (PHI). Healthcare clearinghouse = omvandlar data till standardformat. Dessa begrepp är viktiga inom HIPAA-regelverket."
+      },
+
+      /* ─── ROUND 2  (Q11–Q20) ─── */
+      {
+        id:11, round:2,
+        type:"multi",
+        question:"Which two elements are typically on the FRONT of a credit card? (Choose two.)",
+        options:["Date of birth","Embedded microchip","Magnetic stripe","Primary account number","Card security code"],
+        correct:[1,3],
+        feedback:"Framsidan har vanligtvis: inbyggt chip (embedded microchip), primärt kontonummer (PAN), kortinnehavarens namn och utgångsdatum. Magnetremsan och säkerhetskoden (CVV/CVC) finns på BAKSIDAN."
+      },
+      {
+        id:12, round:2,
+        type:"mc",
+        question:"What can be used to document the testing timeline in a rules of engagement document?",
+        options:["OWASP ZAP","Gantt charts and work breakdown structures","Recon-ng","Burp Suite"],
+        correct:[1],
+        feedback:"Gantt-schema visar aktiviteter längs en tidslinje. Work Breakdown Structure (WBS) delar projektet i mindre uppgifter. Tillsammans dokumenterar de testets tidsplan i Rules of Engagement (RoE). Burp Suite och OWASP ZAP är testverktyg, inte dokumentationsverktyg."
+      },
+      {
+        id:13, round:2,
+        type:"multi",
+        question:"Which two protocols could be used to transfer data securely over a network during a penetration test? (Choose two.)",
+        options:["SFTP","PGP","SCP","S/MIME","HTTPS"],
+        correct:[0,2],
+        feedback:"SFTP (Secure File Transfer Protocol) och SCP (Secure Copy Protocol) krypterar filöverföringar. PGP och S/MIME används för krypterad e-post. HTTPS skyddar webbkommunikation men är inte det primära svaret här för filöverföring."
+      },
+      {
+        id:14, round:2,
+        type:"match",
+        question:"Match the penetration testing methodology/standard to its description.",
+        pairs:[
+          {left:"OWASP WSTG",    right:"Compilation of high-level phases of web application security testing used primarily by penetration testers"},
+          {left:"OSSTMM",        right:"Peer-reviewed security testing methodology maintained by ISECOM using repeatable and consistent security testing"},
+          {left:"MITRE ATT&CK",  right:"Resource for learning about adversary tactics, techniques, and procedures (TTPs) for both offensive and defensive use"},
+          {left:"NIST",          right:"Document providing organizations with guidelines on planning and conducting information security testing"},
+        ],
+        feedback:"OWASP WSTG = webbapplikationstestning. OSSTMM = strukturerad och repeterbar säkerhetstestning. MITRE ATT&CK = angripares taktiker och tekniker. NIST = industristandard för planering av säkerhetstester."
+      },
+      {
+        id:15, round:2,
+        type:"multi",
+        question:"Which three practices are commonly adopted when setting up a penetration testing lab environment? (Choose three.)",
+        options:[
+          "Use a honeypot for all tests run from the physical attack platforms",
+          "Ensure that when something crashes, it can be determined how and why it happened",
+          "Create the penetration testing environment using virtual machines and virtual switches",
+          "Use an open environment to allow free passage of attack packets",
+          "Create the environment using physical equipment to route packets freely",
+          "Use a closed environment for all testing purposes",
+        ],
+        correct:[1,2,5],
+        feedback:"De tre goda rutinerna: stängt nätverk (closed environment), virtuella maskiner/switchar (för enkel återställning och isolering), och möjlighet att undersöka krascher. Öppna miljöer ökar risken att testtrafik påverkar andra system."
+      },
+      {
+        id:16, round:2,
+        type:"mc",
+        question:"An organization wants to test its vulnerability to an employee with network privileges accessing the network maliciously. Which type of penetration test should be used?",
+        options:["White-box","Black-box","Blue-box","Gray-box"],
+        correct:[3],
+        feedback:"Gray-box-test = testaren har viss information eller åtkomst, som en intern användare med nätverksbehörighet. Black-box = ingen förkunskap. White-box = full information. Gray-box matchar scenariot med en intern användare."
+      },
+      {
+        id:17, round:2,
+        type:"multi",
+        question:"What two commands must be entered before the EternalBlue exploit command can be run against 10.0.0.1 from 10.0.0.111? (Choose two.)",
+        options:[
+          "set LHOST 10.0.0.1",
+          "set TARGET 10.0.0.111",
+          "set LHOST 10.0.0.111",
+          "set RHOST 10.0.0.1",
+          "set RHOST 10.0.0.111",
+          "set TARGET 10.0.0.1",
+        ],
+        correct:[2,3],
+        feedback:"RHOST = remote host = måldatorn (10.0.0.1). LHOST = local host = din testmaskin (10.0.0.111). Sätt alltid rätt IP-adresser innan du kör ett exploit i en godkänd labb. Konfundera inte mål och källa."
+      },
+      {
+        id:18, round:2,
+        type:"mc",
+        question:"A penetration tester runs: nmap --script smtp-open-relay.nse 10.0.0.1. What is the purpose?",
+        options:[
+          "To check whether SMTP authentication is compromised",
+          "To check open relay configurations on the target server",
+          "To compromise SNMP community strings",
+          "To compromise any open relays on the target server",
+        ],
+        correct:[1],
+        feedback:"SMTP open relay = en e-postserver som accepterar och vidarebefordrar e-post från vem som helst. Skriptet KONTROLLERAR om servern är felkonfigurerad som open relay. Det komprometterar inte – det testar konfigurationen."
+      },
+      {
+        id:19, round:2,
+        type:"mc",
+        question:"What is the penetration tester trying to achieve by running auxiliary/scanner/ftp/anonymous in Metasploit?",
+        options:[
+          "To enumerate FTP login on the target system",
+          "To check if the target system will allow FTP anonymous login",
+          "To compromise the target system for a remote session",
+          "To launch 220 packets of fragmented data to the FTP port",
+        ],
+        correct:[1],
+        feedback:"FTP Anonymous Login = inloggning utan personligt konto (vanligtvis med användarnamnet 'anonymous'). Modulen kontrollerar om servern tillåter detta. Om obehövd anonym åtkomst är aktiverad bör den stängas av."
+      },
+      {
+        id:20, round:2,
+        type:"mc",
+        question:"A penetration tester deploys a rogue AP. What is the FIRST step to force wireless clients to connect to it?",
+        options:[
+          "Send out false DNS beacons",
+          "Spoof the MAC address of the rogue AP",
+          "Set the PSK key to match the clients",
+          "Send de-authentication frames to the clients",
+        ],
+        correct:[3],
+        feedback:"Rogue AP = en falsk accesspunkt. Det första steget är att skicka de-authentication frames för att tvinga klienter att koppla bort från den riktiga accesspunkten. Klienterna söker sedan en ny anslutning och kan koppla upp mot den falska. Utför ALDRIG detta utan tillstånd."
+      },
+
+      /* ─── ROUND 3  (Q21–Q30) ─── */
+      {
+        id:21, round:3,
+        type:"multi",
+        question:"Which two social engineering attacks can be launched using SET (Social-Engineer Toolkit)? (Choose two.)",
+        options:[
+          "Create a payload and listener",
+          "Google phishing",
+          "Simple hijacker",
+          "Fake flash update",
+          "Infectious media generator",
+        ],
+        correct:[0,4],
+        feedback:"SET kan skapa 'Create a payload and listener' och 'Infectious media generator'. Google phishing, simple hijacker och fake flash update hör till BeEF (Browser Exploitation Framework), inte SET. Använd dessa verktyg ENDAST i isolerade labbar."
+      },
+      {
+        id:22, round:3,
+        type:"mc",
+        question:"A threat actor spoofed the HR director's phone number and called IT helpdesk claiming to be the director, requesting a password change. Which method of influence is being used?",
+        options:["Scarcity","Social proof","Fear","Authority"],
+        correct:[3],
+        feedback:"Authority (auktoritet) = angriparen låtsas vara någon med hög status (direktör, chef, expert) för att få folk att lyda utan att ifrågasätta. Helpdesk bör alltid följa identitetskontrollrutiner, oavsett vem uppringaren påstår sig vara."
+      },
+      {
+        id:23, round:3,
+        type:"mc",
+        question:"Which statement correctly describes a type of physical social engineering attack?",
+        options:[
+          "Dumpster phishing refers to a threat actor who scavenges for victims' private information in garbage.",
+          "Social engineering techniques, software, and hardware can perform badge cloning attacks.",
+          "Tailgating and piggybacking attacks can ONLY be defeated through control vestibules with MFA.",
+          "Shoulder surfing attacks are performed only at a short distance.",
+        ],
+        correct:[1],
+        feedback:"Badge cloning = kopiera ett passerkort med hjälp av specialiserad hårdvara, mjukvara OCH social engineering. De andra alternativen innehåller fel: dumpster diving (inte 'phishing'), tailgating kan motverkas på flera sätt, och shoulder surfing kan ske på långt avstånd med kikare."
+      },
+      {
+        id:24, round:3,
+        type:"mc",
+        question:"What is a characteristic of a pharming attack?",
+        options:[
+          "A threat actor redirects a victim from a valid website to a malicious legitimate-looking site",
+          "A type of attack where a social engineer impersonates another person for physical access",
+          "A social engineering attack carried out in a phone conversation",
+          "A type of attack where the threat actor obtains data using binoculars",
+        ],
+        correct:[0],
+        feedback:"Pharming = omdirigera en användare från en riktig webbplats till en falsk kopia (ofta via DNS-manipulation). Målet är att stjäla inloggningsuppgifter eller installera skadlig kod. Skilje från vishing (telefon) och shoulder surfing (titta)."
+      },
+      {
+        id:25, round:3,
+        type:"mc",
+        question:"What kind of social engineering attack is prevented by updating anti-malware regularly and using secure virtual browsers with little connectivity to the rest of the network?",
+        options:["Tailgating","Watering hole","Vishing","SMS phishing"],
+        correct:[1],
+        feedback:"Watering hole = angriparen identifierar webbplatser som målgruppen besöker, komprometterar dem, och väntar på att offren ska besöka sidan. Skydd: uppdaterat anti-malware och isolerade webbläsare som begränsar spridning om de komprometteras."
+      },
+      {
+        id:26, round:3,
+        type:"mc",
+        question:"An attacker enters 'John' OR '1=1' on a web form connected to a SQL server, causing all records to display. Which type of SQL injection attack was used?",
+        options:[
+          "Error-based SQL injection",
+          "Inferential SQL injection",
+          "Boolean SQL injection",
+          "Out-of-band SQL injection",
+        ],
+        correct:[2],
+        feedback:"Boolean SQL injection = använder ett villkor som alltid är sant (1=1) eller falskt. Eftersom 1=1 alltid är sant returnerar frågan alla rader. Skydd: parameteriserade frågor – använd aldrig användartext direkt i SQL-kommandon."
+      },
+      {
+        id:27, round:3,
+        type:"multi",
+        question:"What are two examples of immutable queries used as mitigation for SQL injection vulnerabilities? (Choose two.)",
+        options:[
+          "Static queries",
+          "Time-delay queries",
+          "Parameterized queries",
+          "In-band queries",
+          "Stacked queries",
+        ],
+        correct:[0,2],
+        feedback:"Immutable queries = användarens indata kan INTE ändra SQL-frågans struktur. Statiska frågor och parameteriserade frågor är exempel. En parameter skickas separat från SQL-kommandot, så databasen vet att det är data, inte kod."
+      },
+      {
+        id:28, round:3,
+        type:"mc",
+        question:"An attacker enters '192.168.78.6;cat /etc/httpd/httpd.conf' on a web application hosted on Linux. Which type of attack occurred?",
+        options:["Session hijacking","Redirect attack","SQL injection","Command injection"],
+        correct:[3],
+        feedback:"Command injection = applikationen skickar användarens indata direkt till ett operativsystemskommando. Semikolonet (;) låter angriparen lägga till ett extra kommando. Skydd: validera indata, undvik shell-kommandon, använd säkra API:er."
+      },
+      {
+        id:29, round:3,
+        type:"multi",
+        question:"Which two misconfigured cloud authentication methods could leverage a cloud asset? (Choose two.)",
+        options:[
+          "Federated authentication",
+          "Biometric authentication",
+          "Identity and access management (IAM) implementations",
+          "Intelligent Platform Management Interface (IPMI)",
+          "Local authentication",
+        ],
+        correct:[0,2],
+        feedback:"Felkonfigurerad IAM (Identity and Access Management) eller federation (federated authentication) kan ge obehörig åtkomst till molnresurser. Principen om minsta möjliga behörighet (least privilege) minskar risken."
+      },
+      {
+        id:30, round:3,
+        type:"match",
+        question:"Match the cloud attack to the description.",
+        pairs:[
+          {left:"Credential Harvesting", right:"Gathering and stealing valid usernames, passwords, tokens, PINs, and other credentials through infrastructure breaches"},
+          {left:"Privilege Escalation",  right:"Exploiting a bug or design flaw in software/firmware to gain access to resources that are normally protected"},
+          {left:"Account Takeover",      right:"When a threat actor gains access to a user or application account and uses it to access more accounts and information"},
+        ],
+        feedback:"Credential harvesting = stjäla inloggningsuppgifter. Privilege escalation = utnyttja en sårbarhet för att få högre behörighet än tillåtet. Account takeover = ta kontroll över ett konto och använda det för att nå mer. Dessa är ofta steg i en attack-kedja."
+      },
+
+      /* ─── ROUND 4  (Q31–Q40) ─── */
+      {
+        id:31, round:4,
+        type:"mc",
+        question:"What is the purpose of using: smtp-user-enum -M VRFY -u snp -t 10.0.0.1 in Kali Linux?",
+        options:[
+          "To initiate an SMTP conversation with email server 10.0.0.1",
+          "To start a TLS connection to email server 10.0.0.1",
+          "To verify if a certain user exists on SMTP server 10.0.0.1",
+          "To compromise SMTP open relay server 10.0.0.1",
+        ],
+        correct:[2],
+        feedback:"VRFY-kommandot i SMTP kan fråga om ett användarnamn finns på servern. Verktyget smtp-user-enum automatiserar detta. Det handlar om användaruppräkning (user enumeration), inte om att kompromissa servern. Administratörer bör begränsa VRFY-svar för att minska informationsläckor."
+      },
+      {
+        id:32, round:4,
+        type:"match",
+        question:"Match the mobile device security testing tool to its description.",
+        pairs:[
+          {left:"Burp Suite", right:"Can test mobile applications and determine how they communicate with web services and APIs"},
+          {left:"Drozer",     right:"Android testing platform and framework providing access to exploits for Android platforms"},
+          {left:"Needle",     right:"Open-source framework used to test the security of iOS applications"},
+          {left:"ApkX",       right:"Enables you to decompile Android application package (APK) files"},
+        ],
+        feedback:"Burp Suite = API/webbtjänster. Drozer = Android-testning. Needle = iOS-säkerhetstestning. ApkX = dekompilera Android APK-filer för att analysera deras struktur. Kom ihåg: Drozer=Android, Needle=iOS."
+      },
+      {
+        id:33, round:4,
+        type:"match",
+        question:"Match the mobile device attack to its description.",
+        pairs:[
+          {left:"Sandbox analysis",   right:"Can enable a threat actor to bypass access control mechanisms implemented by Android, Apple iOS, and mobile app developers"},
+          {left:"Spamming",           right:"Presents users with links to redirect them to malicious sites to steal sensitive information or install malware"},
+          {left:"Reverse engineering",right:"Process of analyzing a mobile app to extract source code information and understand the underlying architecture"},
+        ],
+        feedback:"Sandbox analysis = analys i isolerad miljö, kan hjälpa till att kringgå åtkomstkontroller. Spamming = oönskade meddelanden med skadliga länkar. Reverse engineering = analysera appens kod och arkitektur för att förstå hur den fungerar."
+      },
+      {
+        id:34, round:4,
+        type:"multi",
+        question:"Which two Bluetooth Low Energy (BLE) statements are true? (Choose two.)",
+        options:[
+          "All BLE-enabled devices implement cryptographic functions.",
+          "BLE involves a five-phase process to establish a connection.",
+          "Threat actors can listen to BLE advertisements and leverage misconfigurations.",
+          "BLE advertisement can be intercepted using specialized antennas and equipment.",
+          "BLE pairing is done by mobile apps.",
+        ],
+        correct:[2,3],
+        feedback:"BLE advertisements kan avlyssnas av angripare som utnyttjar felkonfigurationer. Specialiserad utrustning och antenner kan fånga upp annonser. OBS: Alla BLE-enheter implementerar INTE kryptering. BLE har tre (inte fem) faser för anslutning. Parning sker på OS-nivå, inte av appar."
+      },
+      {
+        id:35, round:4,
+        type:"match",
+        question:"Match the insecure code practice to its description.",
+        pairs:[
+          {left:"Hard-coded credentials",                               right:"A catastrophic flaw that an attacker can leverage to completely compromise an application or the underlying system"},
+          {left:"Comments in source code",                             right:"Developers include information that could provide too much information and might be leveraged by an attacker"},
+          {left:"Lack of error handling and overly verbose error handling", right:"A type of weakness that can provide information to help an attacker perform additional attacks"},
+          {left:"Unprotected APIs",                                    right:"Many APIs lack adequate controls and are difficult to monitor, making effective security testing hard to automate"},
+        ],
+        feedback:"Hard-coded credentials = lösenord/nycklar direkt i koden – katastrofalt fel. Kommentarer kan läcka intern info. Dålig felhantering kan ge angriparen ledtrådar. Oskyddade API:er är svåra att övervaka och testa. Lösning: kodgranskning, secrets management, säker felhantering."
+      },
+      {
+        id:36, round:4,
+        type:"mc",
+        question:"Which C2 utility can be used to create multiple reverse shells?",
+        options:["WMImplant","TrevorC2","Socat","Wsc2"],
+        correct:[2],
+        feedback:"Socat = ett C2-verktyg som kan skapa flera reverse shells. Wsc2 = Python-baserat C2 via WebSockets. WMImplant = PowerShell-baserat C2 via WMI. TrevorC2 = Python-baserat C2. Studera dessa ENDAST i isolerade, godkända labbmiljöer."
+      },
+      {
+        id:37, round:4,
+        type:"multi",
+        question:"The attacking system has a listener and the victim initiates a connection back to the attacking system. Which two resources can create this type of reverse shell activity? (Choose two.)",
+        options:["Empire","Sysinternals","BloodHound","Steghide","Netcat"],
+        correct:[0,4],
+        feedback:"Empire och Netcat kan skapa reverse shells. Empire = PowerShell/Python-ramverk för post-exploitation. Netcat = ett nätverksverktyg som kan lyssna och skapa anslutningar. BloodHound = AD-kartläggning. Steghide = steganografi. Sysinternals = Windows-administrationsverktyg."
+      },
+      {
+        id:38, round:4,
+        type:"match",
+        question:"Match the PowerSploit module/script to its description.",
+        pairs:[
+          {left:"Invoke-Portscan",         right:"Does a simple TCP port scan using regular sockets, based loosely on Nmap"},
+          {left:"PowerUp",                 right:"Acts as clearinghouse of common privilege escalation checks, along with some weaponization vectors"},
+          {left:"PowerView",               right:"Performs network and Windows domain enumeration and exploitation"},
+          {left:"Get-VaultCredential",     right:"Displays Windows vault credential objects, including plaintext web credentials"},
+          {left:"Set-CriticalProcess",     right:"Causes the machine to blue screen upon exiting PowerShell"},
+        ],
+        feedback:"Nyckelord att minnas: Invoke-Portscan=portar, PowerUp=privilege escalation, PowerView=domäninventering, Get-VaultCredential=sparade credentials, Set-CriticalProcess=systemkrasch vid avslut. PowerSploit används ENDAST i godkända säkerhetstester."
+      },
+      {
+        id:39, round:4,
+        type:"multi",
+        question:"Which two tools can create a remote connection with a compromised system? (Choose two.)",
+        options:["Nmap","Mimikatz","Metasploit","BloodHound","Sysinternals"],
+        correct:[2,4],
+        feedback:"Metasploit kan skapa RDP-anslutningar via post-exploitation moduler. Sysinternals = Windows-verktygssamling för fjärradministration. Nmap = skanner. Mimikatz = credentials harvesting. BloodHound = Active Directory-kartläggning."
+      },
+      {
+        id:40, round:4,
+        type:"multi",
+        question:"Which two options are PowerSploit modules/scripts? (Choose two.)",
+        options:["Get-ChildItem","Get-Keystrokes","Get-HotFix","Get-Process","Get-SecurityPackages"],
+        correct:[1,4],
+        feedback:"Get-Keystrokes = PowerSploit-skript som loggar tangenttryckningar (mycket integritetskänsligt – ALDRIG mot riktiga användare). Get-SecurityPackages = listar laddade säkerhetspaket. De andra (Get-ChildItem, Get-Process, Get-HotFix) är vanliga PowerShell-kommandon, inte PowerSploit."
+      },
+
+      /* ─── ROUND 5  (Q41–Q50) ─── */
+      {
+        id:41, round:5,
+        type:"mc",
+        question:"Why is it important to use CVSS to reference vulnerability ratings in the final penetration testing report?",
+        options:[
+          "It is authorized by governments around the world.",
+          "It is an international standard for listing publicly known vulnerabilities.",
+          "It is easy to use.",
+          "It has been adopted by many tools, vendors, and organizations.",
+        ],
+        correct:[3],
+        feedback:"CVSS (Common Vulnerability Scoring System) har antagits av många verktyg, leverantörer och organisationer. En gemensam skala gör rapporten mer begriplig och jämförbar. Det hjälper organisationen att prioritera vilka sårbarheter som ska åtgärdas först."
+      },
+      {
+        id:42, round:5,
+        type:"mc",
+        question:"A tester has identified that a web app is vulnerable to SQL injection and cross-site scripting. Which technical control measure should be recommended?",
+        options:[
+          "Process-level remediation",
+          "Role-based access control (RBAC)",
+          "Multifactor authentication",
+          "User input sanitization",
+        ],
+        correct:[3],
+        feedback:"User input sanitization = kontrollera och rengöra användarindata. Parameteriserade frågor skyddar mot SQL injection. Korrekt kodning av utdata skyddar mot XSS. Dessa tekniker adresserar grundorsaken – osäker hantering av indata. MFA och RBAC löser inte injektionsproblem."
+      },
+      {
+        id:43, round:5,
+        type:"mc",
+        question:"An access policy specifies that the datacenter is locked between 5:30 PM and 7:45 AM daily except for emergency access. What is the operational control implemented?",
+        options:["Mandatory vacations","Job rotation","Time-of-day restrictions","User training"],
+        correct:[2],
+        feedback:"Time-of-day restrictions = åtkomst styrs av klockslag. Datacentret är låst under specifika tider och undantag kräver godkännande. Det är en operativ kontroll. Job rotation och mandatory vacations är personalrutiner för att minska insiderrisker – inte tidsstyrning."
+      },
+      {
+        id:44, round:5,
+        type:"mc",
+        question:"A security audit recommends multifactor authentication for datacenter access. Which solution achieves this goal?",
+        options:[
+          "Access control vestibule",
+          "Biometric controls",
+          "Video surveillance",
+          "Minimum password requirements",
+        ],
+        correct:[1],
+        feedback:"MFA kräver minst två faktorer: något du vet (lösenord) + något du är (fingeravtryck, retina). Biometriska kontroller kombinerade med ett lösenord ger MFA. En kamera eller ett passerkontrollrum är inte en autentiseringsfaktor."
+      },
+      {
+        id:45, round:5,
+        type:"multi",
+        question:"What are three examples of items a penetration tester must clean from systems during post-engagement cleanup? (Choose three.)",
+        options:[
+          "Given passwords",
+          "Network diagrams",
+          "Shells",
+          "Tools",
+          "System patches",
+          "Tester-created credentials",
+        ],
+        correct:[2,3,5],
+        feedback:"Efter ett penetrationstest måste testaren ta bort: shells (bakdörrsanslutningar), tools (installerade testverktyg) och tester-created credentials (tillfälliga konton). En checklista och kundens godkännande säkerställer att miljön återställts korrekt."
+      },
+      {
+        id:46, round:5,
+        type:"mc",
+        question:"Which Python data structure stores data as key/value pairs?",
+        options:["Dictionary","Array","List","Tree"],
+        correct:[0],
+        feedback:"En dictionary = datastruktur med nyckel/värde-par. Exempel: {'name': 'Alice', 'role': 'tester'}. Nyckeln 'name' ger värdet 'Alice'. Skilj från en lista där man hämtar element med ett indexnummer."
+      },
+      {
+        id:47, round:5,
+        type:"mc",
+        question:"Which statement describes the concept of Bash shell in operating systems?",
+        options:[
+          "Bash shell is a command shell that supports interactive command execution only.",
+          "Bash shell is a Linux GUI.",
+          "Bash shell is a GUI that can be used in operating systems.",
+          "Bash shell is a command shell and language interpreter for an operating system.",
+        ],
+        correct:[3],
+        feedback:"Bash = kommandoskal OCH språktolk. Det är INTE ett grafiskt gränssnitt (GUI). Bash kan köra kommandon interaktivt (en i taget) och icke-interaktivt (skript med många kommandon). Används på Linux, macOS och Windows."
+      },
+      {
+        id:48, round:5,
+        type:"multi",
+        question:"Which three tools can be used to perform passive reconnaissance? (Choose three.)",
+        options:["Nmap","Dig","Enum4linux","Zenmap","Host","Nslookup"],
+        correct:[1,4,5],
+        feedback:"Passiv rekognoscering = samla information utan att direkt angripa målsystemet. Dig, Host och Nslookup är DNS-verktyg som kan fråga offentlig DNS-information. Nmap, Zenmap och Enum4linux är AKTIVA verktyg som skickar trafik direkt mot målet."
+      },
+      {
+        id:49, round:5,
+        type:"mc",
+        question:"An attacker issues the command: john --list=formats. Which information is the attacker trying to find?",
+        options:[
+          "The command line format to crack a password file",
+          "The password file format",
+          "The ciphertext formats supported by the current version",
+          "The output format supported by the current version",
+        ],
+        correct:[2],
+        feedback:"john --list=formats visar vilka hash-/ciphertext-format som den installerade versionen av John the Ripper stöder. Det visar INTE lösenorden – det visar vilka format programmet kan hantera (t.ex. MD5, SHA1, bcrypt etc.)."
+      },
+      {
+        id:50, round:5,
+        type:"multi",
+        question:"What are two exploitation frameworks? (Choose two.)",
+        options:["BeEF","Proxychains","Tor","Metasploit","Encryption"],
+        correct:[0,3],
+        feedback:"BeEF (Browser Exploitation Framework) = webbläsarbaserat testramverk. Metasploit = välkänt exploateringsramverk installerat i Kali Linux. Tor och Proxychains är evasion-verktyg (undvika detektering). Encryption är en teknik, inte ett ramverk."
+      },
+    ];
+
+    /* ══════════════════════════════════════════════
+       ROUND CONFIG
+    ══════════════════════════════════════════════ */
+    const ROUNDS = [
+      {id:1, label:"Round 1", subtitle:"APIs, Recon & Network Scanning",      color:"#38bdf8"},
+      {id:2, label:"Round 2", subtitle:"Methodology, Standards & Protocols",   color:"#818cf8"},
+      {id:3, label:"Round 3", subtitle:"Social Engineering & Web Attacks",     color:"#f472b6"},
+      {id:4, label:"Round 4", subtitle:"Exploitation, Mobile & Post-Exploit",  color:"#fb923c"},
+      {id:5, label:"Round 5", subtitle:"Reporting, Python, Bash & Frameworks", color:"#4ade80"},
+    ];
+
+    /* ══════════════════════════════════════════════
+       STATE
+    ══════════════════════════════════════════════ */
+    let currentRound   = 1;
+    let currentQIndex  = 0;
+    let roundQs        = [];
+    let score          = 0;
+    let selectedItems  = []; // for multi-choice
+    let answered       = false;
+    let matchState     = {}; // for match questions: {itemIdx: target}
+    let selectedLeft   = null; // for match: which left item is selected
+
+    /* ══════════════════════════════════════════════
+       NAVIGATION
+    ══════════════════════════════════════════════ */
+    function showStart()       { hide("roundScreen"); show("startScreen"); hide("quizScreen"); hide("resultScreen"); }
+    function goToRoundSelect() { hide("startScreen"); show("roundScreen"); hide("quizScreen"); hide("resultScreen"); buildRoundButtons(); }
+    function show(id)          { document.getElementById(id).classList.remove("hidden"); }
+    function hide(id)          { document.getElementById(id).classList.add("hidden"); }
+
+    function buildRoundButtons() {
+      const container = document.getElementById("roundButtons");
+      container.innerHTML = "";
+      ROUNDS.forEach(r => {
+        const btn = document.createElement("button");
+        btn.className = "btn-bounce w-full text-left p-4 rounded-2xl flex items-center gap-4";
+        btn.style.background = "#0f1f38";
+        btn.style.border = "1px solid #1e3a5f";
+        btn.onclick = () => startRound(r.id);
+        btn.innerHTML = `
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center font-black text-lg" style="background:${r.color}22; color:${r.color}">${r.id}</div>
+          <div>
+            <div class="font-bold text-sm" style="color:${r.color}">${r.label}</div>
+            <div class="text-xs text-slate-400">${r.subtitle} &bull; 10 questions</div>
+          </div>
+          <div class="ml-auto text-slate-500 text-lg">→</div>`;
+        container.appendChild(btn);
+      });
+    }
+
+    function startRound(roundId) {
+      currentRound  = roundId;
+      currentQIndex = 0;
+      score         = 0;
+      roundQs       = ALL_QUESTIONS.filter(q => q.round === roundId);
+
+      hide("roundScreen");
+      show("quizScreen");
+      hide("resultScreen");
+
+      const r = ROUNDS.find(x=>x.id===roundId);
+      document.getElementById("roundLabel").textContent = r.label;
+      document.getElementById("roundLabel").style.color = r.color;
+
+      loadQuestion();
+    }
+
+    function retryRound() { startRound(currentRound); }
+
+    /* ══════════════════════════════════════════════
+       LOAD QUESTION
+    ══════════════════════════════════════════════ */
+    function loadQuestion() {
+      answered     = false;
+      selectedItems= [];
+      matchState   = {};
+      selectedLeft = null;
+
+      const q       = roundQs[currentQIndex];
+      const total   = roundQs.length;
+      const pct     = ((currentQIndex+1)/total)*100;
+
+      document.getElementById("progressFill").style.width = pct + "%";
+      document.getElementById("qCounter").textContent     = `${currentQIndex+1} / ${total}`;
+      document.getElementById("qNumGlobal").textContent   = `Q${q.id}`;
+      document.getElementById("questionText").textContent = q.question;
+      document.getElementById("feedbackBox").classList.add("hidden");
+      document.getElementById("feedbackBox").textContent  = "";
+      document.getElementById("nextBtnWrap").classList.add("hidden");
+
+      // Type tag
+      const typeTag  = document.getElementById("qTypeTag");
+      const multiTag = document.getElementById("multiTag");
+      if (q.type === "match") {
+        typeTag.textContent = "Matching";
+        typeTag.className   = "tag tag-match";
+        multiTag.classList.add("hidden");
+      } else if (q.type === "multi") {
+        typeTag.textContent = "Multiple Choice";
+        typeTag.className   = "tag tag-mc";
+        multiTag.classList.remove("hidden");
+        multiTag.textContent = `Choose ${q.correct.length}`;
+      } else {
+        typeTag.textContent = "Multiple Choice";
+        typeTag.className   = "tag tag-mc";
+        multiTag.classList.add("hidden");
+      }
+
+      const opts = document.getElementById("optionsContainer");
+      opts.innerHTML = "";
+
+      if (q.type === "mc" || q.type === "multi") {
+        renderMC(q);
+      } else {
+        renderMatch(q);
+      }
+    }
+
+    /* ── MC / Multi-select ── */
+    function renderMC(q) {
+      const opts = document.getElementById("optionsContainer");
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.className = "btn-opt w-full text-left px-4 py-3 rounded-xl flex items-start gap-3 font-medium text-sm";
+        btn.id = `opt_${i}`;
+        btn.onclick = () => handleMCClick(q, i);
+
+        const badge = document.createElement("span");
+        badge.className = "w-6 h-6 rounded-lg flex items-center justify-center font-bold text-xs shrink-0 mt-0.5";
+        badge.style.background = "#1e3a5f";
+        badge.style.color = "#94a3b8";
+        badge.textContent = String.fromCharCode(65+i);
+
+        const txt = document.createElement("span");
+        txt.className = "leading-snug";
+        txt.textContent = opt;
+
+        btn.appendChild(badge);
+        btn.appendChild(txt);
+        opts.appendChild(btn);
+      });
+
+      // For multi: add confirm button
+      if (q.type === "multi") {
+        const wrap = document.createElement("div");
+        wrap.className = "mt-3 flex justify-end";
+        wrap.id = "confirmWrap";
+        const btn = document.createElement("button");
+        btn.className = "btn-bounce px-5 py-2 rounded-xl font-bold text-sm";
+        btn.style.background = "#0ea5e9";
+        btn.style.color = "#fff";
+        btn.textContent = "Confirm selection";
+        btn.id = "confirmBtn";
+        btn.onclick = () => submitMulti(q);
+        wrap.appendChild(btn);
+        opts.appendChild(wrap);
+      }
+    }
+
+    function handleMCClick(q, i) {
+      if (answered) return;
+      if (q.type === "mc") {
+        answered = true;
+        const isCorrect = q.correct.includes(i);
+        // Disable all
+        q.options.forEach((_,j) => {
+          const b = document.getElementById(`opt_${j}`);
+          b.disabled = true;
+          b.classList.remove("hover:border-cyan-400");
+        });
+        const chosen = document.getElementById(`opt_${i}`);
+        if (isCorrect) {
+          score++;
+          chosen.classList.add("correct");
+          chosen.querySelector("span").textContent = "✓";
+        } else {
+          chosen.classList.add("wrong");
+          chosen.querySelector("span").textContent = "✕";
+          // Show correct
+          q.correct.forEach(c => {
+            const cb = document.getElementById(`opt_${c}`);
+            cb.classList.add("show-ok");
+            cb.querySelector("span").textContent = "✓";
+          });
+        }
+        q.options.forEach((_,j) => {
+          if (!q.correct.includes(j) && j!==i) document.getElementById(`opt_${j}`).classList.add("dimmed");
+        });
+        showFeedback(q, isCorrect);
+      } else {
+        // Multi: toggle selection
+        const btn = document.getElementById(`opt_${i}`);
+        const idx = selectedItems.indexOf(i);
+        if (idx === -1) {
+          selectedItems.push(i);
+          btn.style.borderColor = "#38bdf8";
+          btn.style.background  = "#0c2a4a";
+          btn.querySelector("span").style.background = "#0ea5e9";
+          btn.querySelector("span").style.color = "#fff";
+        } else {
+          selectedItems.splice(idx,1);
+          btn.style.borderColor = "";
+          btn.style.background  = "";
+          btn.querySelector("span").style.background = "#1e3a5f";
+          btn.querySelector("span").style.color = "#94a3b8";
+        }
+      }
+    }
+
+    function submitMulti(q) {
+      if (answered) return;
+      if (selectedItems.length === 0) return;
+      answered = true;
+      document.getElementById("confirmWrap")?.remove();
+
+      // Disable all
+      q.options.forEach((_,j) => {
+        const b = document.getElementById(`opt_${j}`);
+        b.disabled = true;
+      });
+
+      // Check correctness: all correct selected and no wrong selected
+      const sortedSel = [...selectedItems].sort();
+      const sortedAns = [...q.correct].sort();
+      const isCorrect = JSON.stringify(sortedSel) === JSON.stringify(sortedAns);
+      if (isCorrect) score++;
+
+      q.options.forEach((_,j) => {
+        const b = document.getElementById(`opt_${j}`);
+        const isAns = q.correct.includes(j);
+        const isSel = selectedItems.includes(j);
+        if (isAns)       { b.classList.add("show-ok"); b.querySelector("span").textContent="✓"; b.querySelector("span").style.background="#22c55e"; b.querySelector("span").style.color="#fff"; }
+        else if (isSel)  { b.classList.add("wrong");   b.querySelector("span").textContent="✕"; b.querySelector("span").style.background="#f43f5e"; b.querySelector("span").style.color="#fff"; }
+        else             { b.classList.add("dimmed"); b.style.borderColor=""; b.style.background=""; }
+      });
+      showFeedback(q, isCorrect);
+    }
+
+    /* ── Match ── */
+    function renderMatch(q) {
+      const opts = document.getElementById("optionsContainer");
+
+      const layout = document.createElement("div");
+      layout.className = "flex flex-col sm:flex-row gap-4";
+
+      // Left column
+      const leftCol = document.createElement("div");
+      leftCol.className = "flex-1 space-y-2";
+      leftCol.id = "matchLeft";
+
+      q.pairs.forEach((pair,i) => {
+        const el = document.createElement("div");
+        el.className = "btn-opt px-3 py-2.5 rounded-xl text-sm cursor-pointer select-none";
+        el.id = `ml_${i}`;
+        el.textContent = pair.left;
+        el.onclick = () => selectLeftItem(i, q);
+        leftCol.appendChild(el);
+      });
+
+      // Right column – drop zones
+      const rightCol = document.createElement("div");
+      rightCol.className = "flex-1 space-y-2";
+
+      const uniqueTargets = [...new Set(q.pairs.map(p=>p.right))];
+      uniqueTargets.forEach(target => {
+        const zone = document.createElement("div");
+        zone.className = "rounded-xl p-2 text-sm";
+        zone.style.background = "#0f1f38";
+        zone.style.border = "1px solid #1e3a5f";
+        zone.id = `mz_${encodeTarget(target)}`;
+        zone.onclick = () => dropOnTarget(target, q);
+
+        const label = document.createElement("div");
+        label.className = "text-xs font-bold uppercase tracking-wide pb-1 mb-1 text-slate-400";
+        label.style.borderBottom = "1px solid #1e3a5f";
+        label.textContent = target;
+        zone.appendChild(label);
+
+        const chips = document.createElement("div");
+        chips.id = `mzc_${encodeTarget(target)}`;
+        chips.className = "space-y-1 min-h-6";
+        zone.appendChild(chips);
+
+        rightCol.appendChild(zone);
+      });
+
+      // Confirm match button
+      const confirmWrap = document.createElement("div");
+      confirmWrap.className = "mt-3 flex justify-end";
+      confirmWrap.id = "matchConfirmWrap";
+      const confirmBtn = document.createElement("button");
+      confirmBtn.className = "btn-bounce px-5 py-2 rounded-xl font-bold text-sm";
+      confirmBtn.style.background = "#a855f7";
+      confirmBtn.style.color = "#fff";
+      confirmBtn.textContent = "Confirm matching";
+      confirmBtn.id = "matchConfirmBtn";
+      confirmBtn.onclick = () => submitMatch(q);
+      confirmWrap.appendChild(confirmBtn);
+
+      layout.appendChild(leftCol);
+      layout.appendChild(rightCol);
+      opts.appendChild(layout);
+      opts.appendChild(confirmWrap);
+    }
+
+    function encodeTarget(t) { return t.replace(/[^a-zA-Z0-9]/g,"_").substring(0,30); }
+
+    function selectLeftItem(idx, q) {
+      if (answered) return;
+      if (matchState[idx] !== undefined) return; // already placed
+
+      // Deselect previous
+      if (selectedLeft !== null) {
+        const prev = document.getElementById(`ml_${selectedLeft}`);
+        if (prev) { prev.style.borderColor=""; prev.style.background=""; }
+      }
+      if (selectedLeft === idx) { selectedLeft=null; return; }
+      selectedLeft = idx;
+      const el = document.getElementById(`ml_${idx}`);
+      el.style.borderColor = "#a855f7";
+      el.style.background  = "#1a0a2e";
+    }
+
+    function dropOnTarget(target, q) {
+      if (answered || selectedLeft === null) return;
+      const idx = selectedLeft;
+      if (matchState[idx] !== undefined) return;
+
+      matchState[idx] = target;
+      selectedLeft = null;
+
+      // Mark left item as placed
+      const el = document.getElementById(`ml_${idx}`);
+      el.style.borderColor = "#22c55e44";
+      el.style.background  = "#052e1620";
+      el.style.opacity     = "0.6";
+      el.style.cursor      = "default";
+
+      // Add chip to zone
+      const chips = document.getElementById(`mzc_${encodeTarget(target)}`);
+      const chip = document.createElement("div");
+      chip.className = "text-xs px-2 py-1 rounded-lg font-medium";
+      chip.style.background = "#1e3a5f";
+      chip.style.color = "#94a3b8";
+      chip.textContent = q.pairs[idx].left;
+      chips.appendChild(chip);
+    }
+
+    function submitMatch(q) {
+      if (answered) return;
+      if (Object.keys(matchState).length < q.pairs.length) return;
+      answered = true;
+      document.getElementById("matchConfirmWrap")?.remove();
+
+      let allCorrect = true;
+      q.pairs.forEach((pair,i) => {
+        const given = matchState[i];
+        const isOk  = given === pair.right;
+        if (!isOk) allCorrect = false;
+
+        const el = document.getElementById(`ml_${i}`);
+        const chips = document.getElementById(`mzc_${encodeTarget(given)}`);
+        // Find the chip for this item
+        if (chips) {
+          Array.from(chips.children).forEach(chip => {
+            if (chip.textContent === pair.left) {
+              if (isOk) { chip.style.background="#052e16"; chip.style.color="#bbf7d0"; }
+              else      { chip.style.background="#2d0a0a"; chip.style.color="#fecaca"; }
+            }
+          });
+        }
+      });
+
+      if (allCorrect) score++;
+      showFeedback(q, allCorrect);
+    }
+
+    /* ── Feedback & Next ── */
+    function showFeedback(q, isCorrect) {
+      const box = document.getElementById("feedbackBox");
+      box.classList.remove("hidden","feedback-correct","feedback-wrong");
+      box.innerHTML = "";
+
+      const icon = document.createElement("div");
+      icon.className = "font-bold mb-1";
+      icon.style.color = isCorrect ? "#4ade80" : "#f87171";
+      icon.textContent = isCorrect ? "✓ Correct!" : "✕ Wrong!";
+      box.appendChild(icon);
+
+      // Swedish feedback
+      const fbText = document.createElement("div");
+      fbText.className = "text-sm";
+      fbText.style.color = "#cbd5e1";
+      fbText.textContent = q.feedback;
+      box.appendChild(fbText);
+
+      box.classList.add(isCorrect ? "feedback-correct" : "feedback-wrong");
+
+      // Next button
+      const nw = document.getElementById("nextBtnWrap");
+      nw.classList.remove("hidden");
+      document.getElementById("nextBtn").textContent =
+        currentQIndex + 1 < roundQs.length ? "Next question →" : "See results →";
+    }
+
+    function nextQ() {
+      currentQIndex++;
+      if (currentQIndex < roundQs.length) {
+        loadQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    /* ── Results ── */
+    function showResults() {
+      hide("quizScreen");
+      show("resultScreen");
+
+      const total   = roundQs.length;
+      const pct     = Math.round((score/total)*100);
+      const r       = ROUNDS.find(x=>x.id===currentRound);
+      const wrong   = total - score;
+
+      document.getElementById("resRoundLabel").textContent = `${r.label} complete`;
+      document.getElementById("resScore").textContent      = `${score}/${total}`;
+      document.getElementById("resPercent").textContent    = `${pct}%`;
+      document.getElementById("resCorrect").textContent    = score;
+      document.getElementById("resWrong").textContent      = wrong;
+
+      let emoji="🏆", fb="";
+      if(pct>=85){ emoji="🏆"; fb="Excellent! You have a strong grasp of this topic. Keep it up!"; }
+      else if(pct>=65){ emoji="⭐"; fb="Good job! Review the questions you got wrong and try again."; }
+      else if(pct>=50){ emoji="📚"; fb="Decent effort! Go back through the material for this round."; }
+      else { emoji="💪"; fb="Keep studying! Review the round content and try again."; }
+
+      document.getElementById("resEmoji").textContent   = emoji;
+      document.getElementById("resFeedback").textContent= fb;
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
+    </script>
+  </body>
+</html>
