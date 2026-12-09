@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Ethical Hacker – Practice Quiz</title>
+    <title>Ethical Hacker – Practice Quiz (Random Order)</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cardo:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
@@ -56,7 +56,7 @@
         <div class="text-5xl mb-4">🔐</div>
         <div class="round-pill inline-block mb-4">Self-Paced Practice</div>
         <h1 class="font-cardo text-3xl sm:text-4xl font-bold mb-2" style="color:#38bdf8">Ethical Hacker</h1>
-        <p class="text-slate-400 mb-8 text-sm">50 questions · 5 rounds · 10 questions each</p>
+        <p class="text-slate-400 mb-8 text-sm">50 questions · 5 rounds · 10 questions each · answers shuffled every time</p>
 
         <div class="grid grid-cols-5 gap-2 mb-8">
           <div class="p-3 rounded-xl text-center" style="background:#0f1f38; border:1px solid #1e3a5f">
@@ -746,6 +746,28 @@
     /* ══════════════════════════════════════════════
        STATE
     ══════════════════════════════════════════════ */
+    /* ── Slumpning: nya alternativ i ny ordning varje gång en runda startas ── */
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function prepareQuestion(q) {
+      const copy = JSON.parse(JSON.stringify(q));
+      if (q.type === "mc" || q.type === "multi") {
+        const items = q.options.map((text, i) => ({ text, isCorrect: q.correct.includes(i) }));
+        shuffle(items);
+        copy.options = items.map(x => x.text);
+        copy.correct = items.map((x, i) => (x.isCorrect ? i : -1)).filter(i => i >= 0);
+      } else if (q.type === "match") {
+        shuffle(copy.pairs);
+      }
+      return copy;
+    }
+
     let currentRound   = 1;
     let currentQIndex  = 0;
     let roundQs        = [];
@@ -787,7 +809,7 @@
       currentRound  = roundId;
       currentQIndex = 0;
       score         = 0;
-      roundQs       = ALL_QUESTIONS.filter(q => q.round === roundId);
+      roundQs       = ALL_QUESTIONS.filter(q => q.round === roundId).map(prepareQuestion);
 
       hide("roundScreen");
       show("quizScreen");
@@ -996,7 +1018,7 @@
       const rightCol = document.createElement("div");
       rightCol.className = "flex-1 space-y-2";
 
-      const uniqueTargets = [...new Set(q.pairs.map(p=>p.right))];
+      const uniqueTargets = shuffle([...new Set(q.pairs.map(p=>p.right))]);
       uniqueTargets.forEach(target => {
         const zone = document.createElement("div");
         zone.className = "rounded-xl p-2 text-sm";
